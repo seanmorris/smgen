@@ -1,139 +1,40 @@
 <?php
 
-const DEFAULTS = [
-	'OUTPUT_DIR' => './docs',
-	'TEMPLATE_DIR' => './templates',
-	'STATIC_DIR' => './static',
-	'PAGES_DIR' => './pages',
-	'HELPERS_DIR' => './helpers',
-	'INHERIT_CORE_STATIC' => 0,
-	'CORE_ASSETS' => [],
-	'DEV_PORT' => 8000,
-	'BASE_URL' => '',
-	'PRODUCT_NAME' => '',
-	'ORGANIZATION' => '',
-	'TAGLINE' => '',
-	'TITLE_PREFIX' => '',
-	'DEFAULT_THEME' => 'theme-default',
-	'HEADER' => 'templates/header.php',
-	'FOOTER' => 'templates/footer.php',
-	'STYLES' => [],
-	'INLINE_STYLES' => [],
-	'SCRIPTS' => [],
-	'DEFER_SCRIPTS' => [],
-	'BODY_SCRIPTS' => [],
-	'INLINE_SCRIPTS' => [],
-	'INLINE_BODY_SCRIPTS' => [],
-	'HIGHLIGHT_STYLE' => 'zenburn',
-	'SEARCH_ENABLED' => 0,
-	'SEARCH_READER' => '/vendor/smgen-search/SearchReader.mjs',
-	'SMG_SEARCH' => 'smgen-search',
-	'NAVIGATION_WIDGETS' => ['tree'],
-	'PLUGINS' => [],
-	'MENUS' => [],
-	'MENU_REGIONS' => [],
-	'RSS_FEEDS' => [],
-	'LLMS' => [],
-	'OPENGRAPH' => true,
-];
+require_once dirname(__DIR__) . '/src/autoload.php';
 
-const LIST_CONFIG_KEYS = [
-	'STYLES',
-	'INLINE_STYLES',
-	'SCRIPTS',
-	'DEFER_SCRIPTS',
-	'BODY_SCRIPTS',
-	'INLINE_SCRIPTS',
-	'INLINE_BODY_SCRIPTS',
-	'CORE_ASSETS',
-	'NAVIGATION_WIDGETS',
-	'PLUGINS',
-];
+use Smgen\Config;
 
+const DEFAULTS = Config::DEFAULTS;
+const LIST_CONFIG_KEYS = Config::LIST_KEYS;
+
+/** Decode legacy environment values through the shared configuration schema. */
 function normalizeConfigValue($name, $value)
 {
-	if(in_array($name, LIST_CONFIG_KEYS, true))
-	{
-		if(is_array($value))
-		{
-			return $value;
-		}
-
-		$value = rtrim((string) $value);
-		return $value === '' ? [] : explode("\n", $value);
-	}
-
-	return is_string($value) ? rtrim($value) : $value;
+	return is_string($value) ? Config::decodeEnvironment($name, $value) : $value;
 }
 
+/** Read normalized project settings through the shared YAML loader. */
 function readYamlConfig($path)
 {
-	if(!is_file($path))
-	{
-		return [];
-	}
-
-	$value = yaml_parse_file($path);
-	if($value === false || $value === null)
-	{
-		return [];
-	}
-
-	if(!is_array($value))
-	{
-		throw new \RuntimeException('Configuration must be a YAML mapping: ' . $path);
-	}
-
-	return $value;
+	return Config::readYaml($path);
 }
 
+/** Read canonical or legacy settings, including current per-page overrides. */
 function getConf($name, &$source = null)
 {
-	static $loaded = false;
-	static $config = [];
-	static $environmentConfig = [];
-	static $environmentPath = null;
-
-	if(!$loaded)
+	static $configurations = [];
+	$projectDir = getcwd();
+	$environment = getenv();
+	$override = Config::environmentOverride($name, $environment, $projectDir);
+	if($override !== null)
 	{
-		$config = readYamlConfig('./.smgen.yaml');
-		$environment = getenv('SMGEN_ENVIRONMENT');
-		if($environment === false || $environment === '')
-		{
-			$environment = getenv('environment');
-		}
-
-		if($environment !== false && $environment !== '')
-		{
-			if(!preg_match('/^[A-Za-z0-9._-]+$/', $environment))
-			{
-				throw new \RuntimeException('Invalid SMGEN_ENVIRONMENT: ' . $environment);
-			}
-			$environmentPath = './.smgen.' . $environment . '.yaml';
-			$environmentConfig = readYamlConfig($environmentPath);
-		}
-		$loaded = true;
+		$source = $override['source'];
+		return $override['value'];
 	}
-
-	$environmentValue = getenv($name);
-	if($environmentValue !== false)
-	{
-		$source = 'environment variable ' . $name;
-		return normalizeConfigValue($name, $environmentValue);
-	}
-
-	if(array_key_exists($name, $environmentConfig))
-	{
-		$source = $environmentPath;
-		return normalizeConfigValue($name, $environmentConfig[$name]);
-	}
-
-	if(array_key_exists($name, $config))
-	{
-		$source = './.smgen.yaml';
-		return normalizeConfigValue($name, $config[$name]);
-	}
-
-	$source = 'built-in configuration';
-	return array_key_exists($name, DEFAULTS) ? DEFAULTS[$name] : null;
+	$selectedEnvironment = $environment['SMGEN_ENVIRONMENT'] ?? '';
+	if($selectedEnvironment === '') $selectedEnvironment = $environment['environment'] ?? '';
+	$key = $projectDir . "\0" . $selectedEnvironment;
+	$config = $configurations[$key] ??= Config::load($projectDir, false, $selectedEnvironment === '' ? null : $selectedEnvironment);
+	$source = $config->source($name);
+	return $config->get($name);
 }

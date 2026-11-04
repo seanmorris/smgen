@@ -24,15 +24,8 @@ final class PageContext
 	/** Read a page-specific resolved setting before falling back to site config. */
 	public function config(string $name, mixed $default = null): mixed
 	{
-		if(array_key_exists($name, $this->overrides))
-		{
-			$value = $this->overrides[$name];
-			if(in_array($name, Config::LIST_KEYS, true))
-			{
-				return $value === '' ? [] : explode("\n", (string) $value);
-			}
-			return $value;
-		}
+		$override = Config::environmentOverride($name, $this->overrides, getcwd());
+		if($override !== null) return $override['value'];
 		return $this->config->get($name, $default);
 	}
 

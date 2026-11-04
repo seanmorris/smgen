@@ -118,6 +118,13 @@ SMGen reads configuration from the current working directory. Precedence runs
 from built-in defaults through YAML, environment-specific YAML, `.smgen-rc`,
 `.env`, and caller-provided environment values.
 
+YAML settings use lowercase or camelCase names such as `opengraph`, `baseUrl`,
+and `rssFeeds`. Uppercase YAML names remain supported; environment variables
+use `OPENGRAPH`, `BASE_URL`, and `RSS_FEEDS`. Structured environment values
+accept JSON, and lists also accept newline-separated entries. See
+[Configuration](https://seanmorris.github.io/smgen/configuration.html) for types
+and examples.
+
 ## Commands
 
 ```text

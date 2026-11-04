@@ -19,10 +19,10 @@ without copied page bodies or browser JavaScript.
 ## Enable the Index
 
 <!-- <how keywords="generate llms.txt, configure ai index, llms yaml"> -->
-Add `LLMS` to `.smgen.yaml`:
+Add `llms` to `.smgen.yaml`:
 
 ```yaml
-LLMS:
+llms:
   title: Example Documentation
   summary: Build and publish an Example site.
   details: |
@@ -42,15 +42,15 @@ LLMS:
       weight: 100
 ```
 
-`title` defaults to `PRODUCT_NAME`. `summary` becomes a blockquote below the
+`title` defaults to `productName`. `summary` becomes a blockquote below the
 title. `details` accepts Markdown and appears before the first section.
 
 Each section requires a `title`. Its numeric `weight` controls section order;
 sections with the same weight retain their YAML order. SMGen omits sections
 that have no selected pages.
 
-Set `LLMS: false` or set `enabled: false` inside the mapping to disable
-generation. A site without `LLMS` does not produce the file or its HTML
+Set `llms: false` or set `enabled: false` inside the mapping to disable
+generation. A site without `llms` does not produce the file or its HTML
 discovery link.
 <!-- </how> -->
 
@@ -72,7 +72,7 @@ llms:
 ---
 ```
 
-`section` must match a key under `LLMS.sections`. The other fields override the
+`section` must match a key under `llms.sections`. The other fields override the
 page metadata used by the index:
 
 - `title` falls back to the page's `title`, `pagetitle`, or first level-one
@@ -109,7 +109,7 @@ directory can select its descendants again.
 ## Generated Output
 
 <!-- <what keywords="llms.txt output format, llms links, base url"> -->
-A build writes `llms.txt` at the root of `OUTPUT_DIR`:
+A build writes `llms.txt` at the root of `outputDir`:
 
 ```markdown
 # Example Documentation
@@ -122,7 +122,7 @@ A build writes `llms.txt` at the root of `OUTPUT_DIR`:
 ```
 
 SMGen derives each link from the generated HTML path and prefixes it with
-`BASE_URL`. It percent-encodes path segments such as spaces.
+`baseUrl`. It percent-encodes path segments such as spaces.
 
 The default page template also adds this discovery link to each HTML head:
 

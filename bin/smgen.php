@@ -20,9 +20,10 @@ try
 	switch($command)
 	{
 		case 'config-export':
+		case 'config-resolve':
 			$environment = isset($argv[2]) && $argv[2] !== '' ? $argv[2] : null;
 			$engineOverride = isset($argv[3]) && $argv[3] !== '' ? $argv[3] : null;
-			foreach(Config::shellRecords($projectDir, $environment, $engineOverride) as [$action, $name, $value])
+			foreach(Config::shellRecords($projectDir, $environment, $engineOverride, $command === 'config-resolve') as [$action, $name, $value])
 			{
 				fwrite(STDOUT, $action . "\0" . $name . "\0" . $value . "\0");
 			}

@@ -26,7 +26,7 @@ separate description of the page's entities. See the
 Place an image in `static/images/share-banner.jpg` and configure `.smgen.yaml`:
 
 ```yaml
-OPENGRAPH:
+opengraph:
   og:image:
     url: /images/share-banner.jpg
     alt: Example project logo on a blue background
@@ -41,7 +41,7 @@ BASE_URL=https://example.com/project smgen build
 
 The image URL becomes `https://example.com/project/images/share-banner.jpg`.
 Local OG paths, including paths beginning with `/`, are relative to the site
-root configured by `BASE_URL`, following SMGen's asset convention.
+root configured by `baseUrl`, following SMGen's asset convention.
 
 For local raster images available in staged output, SMGen fills missing
 `og:image:width`, `og:image:height`, and `og:image:type`. Supplied values take
@@ -69,8 +69,8 @@ type, or alt text. Lists also replace inherited lists rather than appending.
 
 Property precedence, from lowest to highest, is:
 
-1. Built-in `og:type: website` and `og:site_name` from `PRODUCT_NAME`.
-2. Site `OPENGRAPH` configuration.
+1. Built-in `og:type: website` and `og:site_name` from `productName`.
+2. Site `opengraph` configuration.
 3. Directory `opengraph` defaults, from `PAGES_DIR/.fm.yaml` to the page's directory.
 4. Available ordinary page metadata and the generated page URL.
 5. Explicit page `opengraph` properties.
@@ -81,7 +81,7 @@ Ordinary page metadata supplies these values:
 | --- | --- |
 | `og:title` | First nonempty scalar `pagetitle`, then `title` |
 | `og:description` | First nonempty scalar `description-meta`, then `description` |
-| `og:url` | `canonical`, otherwise the generated public route with an absolute `BASE_URL` |
+| `og:url` | `canonical`, otherwise the generated public route with an absolute `baseUrl` |
 
 This lets each page retain its own title and summary even when a site supplies
 fallbacks. Directory titles are navigation labels and do not become page
@@ -89,13 +89,17 @@ titles. Set `og:type: article` explicitly for articles; dates, JSON-LD, and
 `llms` fields do not implicitly generate OG properties. Text values are plain
 text, not rendered Markdown.
 
-Environment-specific site YAML replaces the complete `OPENGRAPH` setting,
+Environment-specific site YAML replaces the complete `opengraph` setting,
 consistent with other structured site settings. Directory and page overrides
 then apply to that resolved site configuration.
 
+The `OPENGRAPH` environment variable accepts a JSON object or boolean, such as
+`OPENGRAPH='{"og:image":"/images/share-banner.jpg"}'` or `OPENGRAPH=false`.
+Uppercase YAML `OPENGRAPH` remains a compatibility alias for `opengraph`.
+
 ## Disable or Remove Metadata
 
-Set `OPENGRAPH: false` in site configuration, or `opengraph: false` in a
+Set `opengraph: false` in site configuration, or `opengraph: false` in a
 directory or page, to disable output at that scope. A more specific `true` or
 mapping enables it again while retaining inherited property defaults.
 
@@ -158,9 +162,9 @@ Explicit absolute HTTP(S) URLs are preserved. Site-relative paths are encoded
 without double-encoding existing escapes. Derived page URLs use SMGen's
 public routes, including `/` for `index.html` and `/guides/` for
 `guides/index.html`. A protocol-relative URL such as `//cdn.example.com/a.png`
-uses the scheme of an absolute `BASE_URL`.
+uses the scheme of an absolute `baseUrl`.
 
-An empty or relative `BASE_URL` cannot resolve local URLs. SMGen quietly omits
+An empty or relative `baseUrl` cannot resolve local URLs. SMGen quietly omits
 those properties and their dependent media metadata while emitting other
 usable tags. Missing titles, descriptions, or images do not cause warnings or
 build failures. A complete OG object requires title, type, image, and URL;

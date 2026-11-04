@@ -20,12 +20,12 @@ Place browser assets under `static/`, then add their published URLs to
 `.smgen.yaml`:
 
 ```yaml
-STYLES:
+styles:
   - /default.css
   - /theme.css
-DEFER_SCRIPTS:
+deferScripts:
   - /main.js
-BODY_SCRIPTS:
+bodyScripts:
   - /analytics.js
 ```
 
@@ -45,11 +45,11 @@ Deferred, it can only correct the page after it has been drawn.
 Inline local files when an extra request would cost more than the added HTML:
 
 ```yaml
-INLINE_STYLES:
+inlineStyles:
   - static/critical.css
-INLINE_SCRIPTS:
+inlineScripts:
   - static/critical.js
-INLINE_BODY_SCRIPTS:
+inlineBodyScripts:
   - static/after-content.js
 ```
 
@@ -66,13 +66,13 @@ assets. Existing projects can consume later core assets in either of two ways.
 Copy the complete built-in asset tree before applying project overrides:
 
 ```yaml
-INHERIT_CORE_STATIC: 1
+inheritCoreStatic: 1
 ```
 
 Copy selected files only:
 
 ```yaml
-CORE_ASSETS:
+coreAssets:
   - scrollbar.css
   - default.css
   - main.js
@@ -99,8 +99,8 @@ properties. Load a theme after `default.css` and override the values you need:
 ```
 
 ```yaml
-DEFAULT_THEME: theme-project
-STYLES:
+defaultTheme: theme-project
+styles:
   - /scrollbar.css
   - /default.css
   - /theme.css
@@ -132,9 +132,9 @@ before `default.css`; a site with its own stylesheet can use the same rules
 without the rest of the default theme:
 
 ```yaml
-CORE_ASSETS:
+coreAssets:
   - scrollbar.css
-STYLES:
+styles:
   - /scrollbar.css
   - /site.css
 ```
@@ -258,8 +258,8 @@ Set project-wide include defaults through `HEADER` and `FOOTER`, or select them
 for one page with frontmatter:
 
 ```yaml
-HEADER: templates/product-header.php
-FOOTER: templates/product-footer.php
+header: templates/product-header.php
+footer: templates/product-footer.php
 ```
 
 Both paths must resolve inside `TEMPLATE_DIR`. A reusable page provider must

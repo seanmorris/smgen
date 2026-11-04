@@ -1,49 +1,49 @@
-PRODUCT_NAME: SMGen
-TAGLINE: Static Markup Generator
-ORGANIZATION: Sean Morris
-TITLE_PREFIX: SMGen
+productName: SMGen
+tagline: Static Markup Generator
+organization: Sean Morris
+titlePrefix: SMGen
 
-OPENGRAPH:
+opengraph:
   og:image:
     url: /banner-cropped.jpg
     alt: SMGen wordmark and purple logo on a dark blue and purple background.
 
-HEADER: templates/smgen-header.php
+header: templates/smgen-header.php
 
-HIGHLIGHT_STYLE: zenburn
+highlightStyle: zenburn
 
-DEV_PORT: 8000
+devPort: 8000
 
-DEFAULT_THEME: theme-cosmic
-STATIC_DIR: ./static
+defaultTheme: theme-cosmic
+staticDir: ./static
 
-STYLES:
+styles:
   - /scrollbar.css
   - /default.css
   - /cosmic.css
 
-SCRIPTS:
+scripts:
   - /nav-state.js
 
-DEFER_SCRIPTS:
+deferScripts:
   - /main.js
   - /search.js
   - /theme-variant.js
 
-BODY_SCRIPTS:
+bodyScripts:
   - /__smgen-assistant/loader.js
 
-SEARCH_ENABLED: 1
-SEARCH_READER: /vendor/smgen-search/SearchReader.mjs
+searchEnabled: 1
+searchReader: /vendor/smgen-search/SearchReader.mjs
 
-PLUGINS:
+plugins:
   - use: smgen-assistant
     options:
       config: .smgen-assistant.yaml
     watch:
       - .smgen-assistant.yaml
 
-LLMS:
+llms:
   title: SMGen
   summary: Build static sites from Markdown with Pandoc, PHP templates, and versioned plugins.
   details: |

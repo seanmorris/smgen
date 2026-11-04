@@ -704,6 +704,15 @@ EOF
 	assert_file_excludes "${site}/docs/index.html" 'Replacement'
 }
 
+test_canonical_typed_configuration()
+{
+	begin_test "configuration"
+	local site
+	site="$(make_temp_site)"
+	CURRENT_SITE="${site}"
+	php "${ROOT_DIR}/tests/configuration.php" "${site}" > "${DEBUG_DIR}/${CURRENT_TEST}.log" 2>&1
+}
+
 test_opengraph_metadata()
 {
 	begin_test "opengraph"
@@ -2408,6 +2417,7 @@ main()
 	test_project_can_inherit_core_static_assets
 	test_project_can_select_specific_core_assets
 	test_yaml_lists_and_environment_precedence
+	test_canonical_typed_configuration
 	test_frontmatter_controls_templates_navigation_and_toc
 	test_jsonld_frontmatter
 	test_opengraph_metadata

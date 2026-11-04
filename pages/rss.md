@@ -10,15 +10,15 @@ llms:
 # RSS Feeds
 
 SMGen can generate one or more named RSS 2.0 feeds during a site build. Feed
-membership comes from page frontmatter. Sites without `RSS_FEEDS` produce no
+membership comes from page frontmatter. Sites without `rssFeeds` produce no
 feed files or discovery links.
 
 ## Define Feeds
 
-Add `RSS_FEEDS` to `.smgen.yaml` or an environment-specific YAML file:
+Add `rssFeeds` to `.smgen.yaml` or an environment-specific YAML file:
 
 ```yaml
-RSS_FEEDS:
+rssFeeds:
   main:
     path: /rss.xml
     title: Example Site
@@ -38,8 +38,8 @@ Each feed supports:
 
 - `title`: required channel title.
 - `description`: required channel description.
-- `path`: output path under `OUTPUT_DIR`. Default: `/<feed-name>.xml`.
-- `link`: channel page URL. Local paths resolve against `BASE_URL`. Default: `/`.
+- `path`: output path under `outputDir`. Default: `/<feed-name>.xml`.
+- `link`: channel page URL. Local paths resolve against `baseUrl`. Default: `/`.
 - `language`: optional channel language such as `en-us`.
 - `limit`: maximum number of items. Default: `20`. Use `0` for every item.
 - `namespaces`: XML namespace prefixes used by custom feed data.
@@ -49,7 +49,7 @@ Feed names may contain letters, numbers, periods, underscores, and hyphens.
 Each output path must end in `.xml`. Duplicate paths and paths that collide
 with another generated or static file fail the build.
 
-Set `BASE_URL` for production builds so channel, item, and discovery URLs are
+Set `baseUrl` for production builds so channel, item, and discovery URLs are
 absolute. An empty development value produces root-relative URLs.
 
 ## Select Pages
@@ -84,7 +84,7 @@ Use `channel` in a feed definition for channel data. Use `rss` in page
 frontmatter for item data:
 
 ```yaml
-RSS_FEEDS:
+rssFeeds:
   main:
     title: Example Site
     description: Recent articles
@@ -125,7 +125,7 @@ elements, but not both. A null value creates an empty element.
 
 Declare each prefix used by custom elements or attributes in the feed's
 `namespaces` mapping. SMGen declares `atom` and `xml` itself. Custom values are
-escaped and emitted as written; URL values do not resolve against `BASE_URL`.
+escaped and emitted as written; URL values do not resolve against `baseUrl`.
 Generated channel and item fields cannot be replaced through custom data.
 
 ## Dates and Item Data

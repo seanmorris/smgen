@@ -21,15 +21,15 @@ contains the current page always renders open, whatever its configured
 ## Define Menus and Regions
 
 <!-- <how keywords="second sidebar menu, navigation block, define tree menu, place menu in sidebar"> -->
-To add another sidebar menu, define it under `MENUS`, then list its name under
-`MENU_REGIONS.sidebar`. Choose the built-in `flat` or `tree` renderer, or a
+To add another sidebar menu, define it under `menus`, then list its name under
+`menuRegions.sidebar`. Choose the built-in `flat` or `tree` renderer, or a
 renderer an active plugin provides, such as `timeline` from `smgen-timeline`.
 
 Put structured menu configuration in `.smgen.yaml` or an environment-specific
 YAML file:
 
 ```yaml
-MENUS:
+menus:
   primary:
     label: Primary
     renderer: flat
@@ -42,7 +42,7 @@ MENUS:
     label: Documentation
     renderer: tree
     hierarchy: source
-MENU_REGIONS:
+menuRegions:
   header: [primary]
   sidebar: [documentation]
 ```
@@ -56,7 +56,7 @@ Each menu supports:
 - `links`: explicit page, external, or group links.
 - `selectors`: rules that select pages by path and frontmatter.
 
-The `source` hierarchy creates groups from directories under `PAGES_DIR`.
+The `source` hierarchy creates groups from directories under `pagesDir`.
 Directory metadata from `.fm.yaml` controls the group title, weight, expansion,
 and menu-specific settings. The `manual` hierarchy uses each link's `parent`
 value.
@@ -78,7 +78,7 @@ on their source path, but an explicit link may replace it. Link IDs may contain
 letters, numbers, periods, underscores, colons, slashes, and hyphens.
 
 ```yaml
-MENUS:
+menus:
   primary:
     renderer: flat
     links:
@@ -216,7 +216,7 @@ breadcrumbs:
 ```
 
 Each entry needs a `title`. An optional `path` is root-relative and resolved
-against `BASE_URL`; `href` is accepted as an alias. The page is appended as the
+against `baseUrl`; `href` is accepted as an alias. The page is appended as the
 current crumb. Set `breadcrumbs: false` to render no trail for one page.
 
 `navigationTrail($options = [])` returns the same trail as data, a list of
@@ -287,7 +287,7 @@ page assets, filters, and lifecycle hooks.
 List plugin manifests in the order they should run:
 
 ```yaml
-PLUGINS:
+plugins:
   - plugins/guides/smgen.plugin.yaml
   - plugins/releases/smgen.plugin.yaml
 ```
@@ -328,8 +328,8 @@ A selector supports:
 matches one character other than a slash. Frontmatter comparisons preserve
 YAML types, so the boolean `true` does not equal the string `"true"`.
 
-Site-level `MENUS` may also contain `links` and `selectors`. SMGen loads built-in
-menu definitions first, then plugin manifests in `PLUGINS` order, then site
+Site-level `menus` may also contain `links` and `selectors`. SMGen loads built-in
+menu definitions first, then plugin manifests in `plugins` order, then site
 configuration. Explicit page and directory memberships apply after those
 contributions.
 <!-- </how> -->
@@ -365,8 +365,8 @@ results fail the build and preserve the last successful output.
 
 <!-- <what keywords="legacy inference, menus field, leftbarlink behavior, gradual migration"> -->
 <!-- <how keywords="migrate old sidebar, keep rendernavbar, named menu migration"> -->
-SMGen always defines the built-in `sidebar` tree menu. If `MENU_REGIONS.sidebar`
-is absent, `NAVIGATION_WIDGETS` maps `tree` to `sidebar`.
+SMGen always defines the built-in `sidebar` tree menu. If `menuRegions.sidebar`
+is absent, `navigationWidgets` maps `tree` to `sidebar`.
 
 Pages without a `menus` field use the original rules:
 

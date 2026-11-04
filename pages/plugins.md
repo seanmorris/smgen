@@ -16,10 +16,10 @@ build hooks. Existing menu plugin manifests remain supported.
 ## Activate a Plugin
 
 <!-- <how keywords="install plugin, enable plugin, npm plugin, local plugin manifest"> -->
-Add a manifest path or installed package name to `PLUGINS`:
+Add a manifest path or installed package name to `plugins`:
 
 ```yaml
-PLUGINS:
+plugins:
   - ./plugins/reading-time/smgen.plugin.yaml
   - smgen-assistant
 ```
@@ -33,7 +33,7 @@ Use a mapping when the plugin accepts options or needs project-specific page
 selection:
 
 ```yaml
-PLUGINS:
+plugins:
   - use: smgen-assistant
     options:
       config: .smgen-assistant.yaml
@@ -122,12 +122,12 @@ directory values and declarative selectors.
 
 `assets` copies files or directories from the plugin into staged output. SMGen
 copies those assets only when at least one page selects the plugin. Project
-files from `STATIC_DIR` copy afterward and can replace plugin assets. Plugin
+files from `staticDir` copy afterward and can replace plugin assets. Plugin
 asset sources cannot contain symbolic links.
 
 Selected pages receive the plugin's styles, scripts, and Pandoc filters. Script
 placement can be `head`, `defer`, or `body`. SMGen removes duplicate resource
-URLs when a compatibility setting such as `BODY_SCRIPTS` names the same file.
+URLs when a compatibility setting such as `bodyScripts` names the same file.
 
 ## Run Build Hooks
 
@@ -177,7 +177,7 @@ remains available. `paths.generatedPages` is null during this phase. The page
 manifest contains one tab-separated output and source path per rendered page.
 
 Hooks run as trusted local programs with the build user's permissions. Review a
-plugin before adding it to `PLUGINS`.
+plugin before adding it to `plugins`.
 
 ## Use the Bash Fallback
 

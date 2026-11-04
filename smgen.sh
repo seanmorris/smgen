@@ -22,7 +22,8 @@ LIST_CONFIG_KEYS=(
 	STYLES INLINE_STYLES SCRIPTS DEFER_SCRIPTS INLINE_SCRIPTS
 	BODY_SCRIPTS INLINE_BODY_SCRIPTS CORE_ASSETS NAVIGATION_WIDGETS PLUGINS
 )
-CONFIG_KEYS=("${SCALAR_CONFIG_KEYS[@]}" "${LIST_CONFIG_KEYS[@]}")
+STRUCTURED_CONFIG_KEYS=(MENUS MENU_REGIONS RSS_FEEDS LLMS OPENGRAPH)
+CONFIG_KEYS=("${SCALAR_CONFIG_KEYS[@]}" "${LIST_CONFIG_KEYS[@]}" "${STRUCTURED_CONFIG_KEYS[@]}")
 
 declare -A CALLER_CONFIG_SET=()
 declare -A CALLER_CONFIG_VALUE=()
@@ -66,7 +67,7 @@ configure_navigation_assets()
 
 load_config()
 {
-	local selected_environment bootstrap_php records action name value
+	local selected_environment bootstrap_php records action name value had_allexport=0
 	if [ "${CALLER_CONFIG_SET[SMGEN_ENVIRONMENT]:-}" = "1" ]; then
 		selected_environment=${CALLER_CONFIG_VALUE[SMGEN_ENVIRONMENT]}
 	elif [ "${CALLER_CONFIG_SET[environment]:-}" = "1" ]; then
@@ -86,8 +87,14 @@ load_config()
 			*) echo "Invalid configuration record from PHP engine." >&2; exit 1 ;;
 		esac
 	done < "${records}"
-	rm -f -- "${records}"
-	trap - RETURN
+	export SMGEN_CONFIG_SNAPSHOT
+	# An assignment under allexport marks a real shell override, even when its
+	# text matches the YAML mirror. This also distinguishes empty strings/nulls.
+	case $- in *a*) had_allexport=1 ;; esac
+	for CONFIG_KEY in "${CONFIG_KEYS[@]}"; do
+		export -n "${CONFIG_KEY?}"
+	done
+	set -a
 
 	if [ -f .smgen-rc ]; then
 		# shellcheck source=/dev/null
@@ -98,10 +105,16 @@ load_config()
 		# shellcheck source=/dev/null
 		. ./.env
 	fi
+	[ "${had_allexport}" = "1" ] || set +a
 
+	SMGEN_CONFIG_OVERRIDES=""
 	for CONFIG_KEY in "${CONFIG_KEYS[@]}"; do
+		if [[ $(declare -p "${CONFIG_KEY}" 2>/dev/null) =~ ^declare\ -[^[:space:]]*x ]]; then
+			SMGEN_CONFIG_OVERRIDES+="${CONFIG_KEY} "
+		fi
 		if [ "${CALLER_CONFIG_SET[${CONFIG_KEY}]:-}" = "1" ]; then
 			printf -v "${CONFIG_KEY}" '%s' "${CALLER_CONFIG_VALUE[${CONFIG_KEY}]}"
+			SMGEN_CONFIG_OVERRIDES+="${CONFIG_KEY} "
 		fi
 	done
 
@@ -114,7 +127,17 @@ load_config()
 	done
 
 	SMGEN_ENVIRONMENT=${SMGEN_ENVIRONMENT:-${environment:-}}
-	export SMGEN_ENVIRONMENT
+	export SMGEN_ENVIRONMENT SMGEN_CONFIG_OVERRIDES
+	"${bootstrap_php}" "${SCRIPT_DIR}/bin/smgen.php" config-resolve > "${records}"
+	while IFS= read -r -d '' action && IFS= read -r -d '' name && IFS= read -r -d '' value; do
+		case "${action}" in
+			set) export "${name}=${value}" ;;
+			unset) unset "${name}" ;;
+			*) echo "Invalid configuration record from PHP engine." >&2; exit 1 ;;
+		esac
+	done < "${records}"
+	rm -f -- "${records}"
+	trap - RETURN
 }
 
 require_command()
