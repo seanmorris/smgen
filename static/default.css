@@ -424,9 +424,39 @@ section.heading input::placeholder {
 
 /* Theme */
 
-body {
+html {
 	background: var(--background, white);
+}
+
+body {
 	color: var(--fg-0);
+}
+
+/* Retain the old page while its replacement decodes the background image.
+ * The head script ends this as soon as the image is ready; the animation is
+ * only a timeout so stalled images cannot hold navigation indefinitely.
+ * There is no visible motion, including when reduced motion is requested. */
+@view-transition {
+	navigation: auto;
+}
+
+::view-transition-group(root) {
+	animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+:root[data-smgen-background-pending]::view-transition-old(root) {
+	animation: smgen-hold-page 1s step-end both;
+	z-index: 1;
+}
+
+@keyframes smgen-hold-page {
+	from, to { opacity: 1; }
 }
 
 header, .surface, article, section.heading .search-menu {

@@ -4,6 +4,7 @@ $headerTemplate = resolveTemplateInclude($frontmatter['header'] ?? getConf('HEAD
 $footerTemplate = resolveTemplateInclude($frontmatter['footer'] ?? getConf('FOOTER') ?? 'templates/footer.php');
 
 $leftBarShow = $frontmatter['leftBarShow'] ?? true;
+$themeBackground = ['theme-cosmic' => '/bg.jpg', 'theme-techno' => '/techno.png'][getConf('DEFAULT_THEME')] ?? null;
 
 ?><!DOCTYPE HTML>
 <html lang="en" class="<?=escapeHtml(getConf('DEFAULT_THEME') ?: 'theme-default');?>">
@@ -20,6 +21,9 @@ $leftBarShow = $frontmatter['leftBarShow'] ?? true;
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="smgen-base-url" content="<?=escapeHtml(getConf('BASE_URL'));?>" />
+<?php if($themeBackground && staticAssetExists($themeBackground)): ?>
+	<link rel="preload" href="<?=escapeHtml(resolveAssetUrl($themeBackground))?>" as="image" fetchpriority="high" data-smgen-background>
+<?php endif; ?>
 $for(author)$
 	<meta name="author" content="$author.name$" />
 $endfor$
@@ -48,7 +52,27 @@ $endif$
 <?php if(staticAssetExists('/logo.svg')): ?>
 	<link rel="preload" href="<?=escapeHtml(resolveAssetUrl('/logo.svg'))?>" as="image" type="image/svg">
 <?php endif; ?>
-	<script>(function(d){try{var v=sessionStorage.getItem('current-theme-variant');if(!v)v=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.classList.add(v)}catch(e){d.classList.add('dark')}})(document.documentElement)</script>
+	<script>
+	(function(d){try{var v=sessionStorage.getItem('current-theme-variant');if(!v)v=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.classList.add(v)}catch(e){d.classList.add('dark')}})(document.documentElement);
+	// Keep the outgoing snapshot until the next page's background is decoded.
+	addEventListener('pagereveal', function(event) {
+		var transition = event.viewTransition;
+		if(!transition) return;
+		var root = document.documentElement;
+		var backgrounds = Array.from(document.querySelectorAll('link[data-smgen-background]'), function(link) {
+			var image = new Image();
+			image.src = link.href;
+			return image.decode().catch(function() {});
+		});
+		if(backgrounds.length) root.setAttribute('data-smgen-background-pending', '');
+		transition.finished.then(function() {
+			root.removeAttribute('data-smgen-background-pending');
+		});
+		Promise.all([transition.ready].concat(backgrounds)).then(function() {
+			transition.skipTransition();
+		}).catch(function() {});
+	});
+	</script>
 	<style>
 		$styles.html()$
 	</style>

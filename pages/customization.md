@@ -105,6 +105,24 @@ STYLES:
   - /theme.css
 ```
 
+The default templates preload the Cosmic and Techno background images. In
+browsers with cross-document view transitions, navigation keeps the previous
+page visible until the next background is decoded, then switches without a
+fade. The wait is capped at one second; failed images and browsers without
+transition support still allow normal navigation. The background itself is
+painted on `html`, using `--background`.
+
+For a custom image background, add a preload to your template's `<head>` with
+the `data-smgen-background` attribute so it participates in the same wait:
+
+```php
+<link rel="preload" as="image" fetchpriority="high" data-smgen-background
+      href="<?=escapeHtml(resolveAssetUrl('/background.jpg'))?>">
+```
+
+In a reusable template, use `$page->escape($page->assetUrl('/background.jpg'))`
+for the URL. Use the same image URL as your theme's CSS background.
+
 `scrollbar.css` ships beside the default stylesheet. It reserves the viewport
 scrollbar gutter so centred content does not shift between pages that scroll
 and pages that do not, and draws a thin scrollbar in a muted thumb colour. Set
