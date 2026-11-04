@@ -63,6 +63,7 @@ final class Config
 		'MENU_REGIONS' => [],
 		'RSS_FEEDS' => [],
 		'LLMS' => [],
+		'OPENGRAPH' => true,
 	];
 
 	/** Fully resolved configuration values keyed by setting name. */

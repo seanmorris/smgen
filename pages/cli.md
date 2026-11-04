@@ -1,5 +1,6 @@
 ---
 title: CLI Reference
+description-meta: Run builds, development servers, proofreading, and project initialization.
 weight: 2
 llms:
   section: reference

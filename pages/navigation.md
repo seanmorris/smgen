@@ -1,5 +1,6 @@
 ---
 title: Navigation and Plugins
+description-meta: Define static menus, regions, plugin renderers, and plugin contributions.
 weight: 4
 llms:
   section: guides

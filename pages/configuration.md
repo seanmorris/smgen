@@ -1,5 +1,6 @@
 ---
 title: Configuration
+description-meta: Configure paths, assets, search, menus, feeds, and build behavior.
 weight: 3
 llms:
   section: reference
@@ -173,6 +174,26 @@ accept newline-separated manifest paths and package names.
 [Navigation and Plugins](navigation.html) for their schema and rendering API.
 See [Build Plugins](plugins.html) for versioned manifests, page selectors,
 assets, hooks, generated pages, and watch paths.
+
+## Open Graph
+
+Open Graph output is enabled by default in the standard templates. Set
+`OPENGRAPH` in `.smgen.yaml` or an environment-specific YAML file to define
+site-wide defaults:
+
+```yaml
+OPENGRAPH:
+  og:image:
+    url: /images/share-banner.png
+    alt: Example project banner
+  og:locale: en_US
+```
+
+Use `OPENGRAPH: false` to disable the site default. Sections and pages can
+override it through `opengraph` metadata. Structured configuration belongs in
+YAML; environment-specific files replace the complete `OPENGRAPH` setting,
+following normal configuration precedence. See [Open Graph](opengraph.html)
+for inheritance, property overrides, and template integration.
 
 ## RSS Feeds
 

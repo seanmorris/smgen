@@ -1,5 +1,6 @@
 ---
 title: FAQ and Troubleshooting
+description-meta: Diagnose common dependency, build, asset, navigation, and deployment problems.
 weight: 7
 llms:
   section: optional

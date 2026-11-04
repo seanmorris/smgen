@@ -1,5 +1,6 @@
 ---
 title: Build Plugins
+description-meta: Add selected assets, page resources, generated pages, and build hooks through versioned plugins.
 weight: 5.5
 llms:
   section: guides

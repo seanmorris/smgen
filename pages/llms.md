@@ -1,5 +1,6 @@
 ---
 title: llms.txt
+description-meta: Generate a curated machine-readable index of the site's HTML pages.
 weight: 4.75
 llms:
   section: guides

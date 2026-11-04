@@ -3,6 +3,11 @@ TAGLINE: Static Markup Generator
 ORGANIZATION: Sean Morris
 TITLE_PREFIX: SMGen
 
+OPENGRAPH:
+  og:image:
+    url: /banner-cropped.jpg
+    alt: SMGen wordmark and purple logo on a dark blue and purple background.
+
 HEADER: templates/smgen-header.php
 
 HIGHLIGHT_STYLE: zenburn

@@ -181,6 +181,10 @@ microdata
 minified
 pageFile
 renderJsonLd
+renderOpenGraph
+OpenGraph
+opengraph
+OPENGRAPH
 TechArticle
 WebSite
 SoftwareSourceCode

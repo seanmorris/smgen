@@ -12,6 +12,7 @@ SMGen supports:
 
 - YAML frontmatter for pages and directories
 - JSON-LD structured data from page frontmatter
+- automatic Open Graph tags with site banners, section defaults, and page overrides
 - PHP and Pandoc templates
 - reusable PHP template providers and isolated legacy templates
 - named menus with flat and tree renderers, plus renderers that plugins register
@@ -147,6 +148,7 @@ The hosted documentation is the canonical reference:
 - [Navigation and Plugins](https://seanmorris.github.io/smgen/navigation.html)
 - [Build Plugins](https://seanmorris.github.io/smgen/plugins.html)
 - [RSS Feeds](https://seanmorris.github.io/smgen/rss.html)
+- [Open Graph](https://seanmorris.github.io/smgen/opengraph.html)
 - [llms.txt](https://seanmorris.github.io/smgen/llms.html)
 - [Customization](https://seanmorris.github.io/smgen/customization.html)
 - [Deployment](https://seanmorris.github.io/smgen/deployment.html)
@@ -166,8 +168,8 @@ bash ./tests/run.sh
 
 The regression suite covers configuration precedence, frontmatter, templates,
 output rollback, hooks, path safety, static assets, search, sitemap output,
-`llms.txt`, RSS output, legacy navigation, named menus, plugins, and plugin
-renderers.
+`llms.txt`, RSS output, Open Graph metadata, legacy navigation, named menus,
+plugins, and plugin renderers.
 
 ### Publish a Release
 

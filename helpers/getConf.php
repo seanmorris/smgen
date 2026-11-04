@@ -34,6 +34,7 @@ const DEFAULTS = [
 	'MENU_REGIONS' => [],
 	'RSS_FEEDS' => [],
 	'LLMS' => [],
+	'OPENGRAPH' => true,
 ];
 
 const LIST_CONFIG_KEYS = [
@@ -86,11 +87,12 @@ function readYamlConfig($path)
 	return $value;
 }
 
-function getConf($name)
+function getConf($name, &$source = null)
 {
 	static $loaded = false;
 	static $config = [];
 	static $environmentConfig = [];
+	static $environmentPath = null;
 
 	if(!$loaded)
 	{
@@ -107,7 +109,8 @@ function getConf($name)
 			{
 				throw new \RuntimeException('Invalid SMGEN_ENVIRONMENT: ' . $environment);
 			}
-			$environmentConfig = readYamlConfig('./.smgen.' . $environment . '.yaml');
+			$environmentPath = './.smgen.' . $environment . '.yaml';
+			$environmentConfig = readYamlConfig($environmentPath);
 		}
 		$loaded = true;
 	}
@@ -115,18 +118,22 @@ function getConf($name)
 	$environmentValue = getenv($name);
 	if($environmentValue !== false)
 	{
+		$source = 'environment variable ' . $name;
 		return normalizeConfigValue($name, $environmentValue);
 	}
 
 	if(array_key_exists($name, $environmentConfig))
 	{
+		$source = $environmentPath;
 		return normalizeConfigValue($name, $environmentConfig[$name]);
 	}
 
 	if(array_key_exists($name, $config))
 	{
+		$source = './.smgen.yaml';
 		return normalizeConfigValue($name, $config[$name]);
 	}
 
+	$source = 'built-in configuration';
 	return array_key_exists($name, DEFAULTS) ? DEFAULTS[$name] : null;
 }

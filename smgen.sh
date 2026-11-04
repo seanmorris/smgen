@@ -514,6 +514,7 @@ build_site_bash()
 
 		CURRENT_PAGE="$(public_output_path "${destination}")" \
 		SMGEN_PAGE_FILE="${page_file}" \
+		SMGEN_BUILD_DIR="${BUILD_DIR}" \
 		SMGEN_CORE_DIR="${SCRIPT_DIR}" \
 		SMGEN_PROJECT_DIR="${PROJECT_DIR}" \
 		SMGEN_PROJECT_HELPERS_DIR="${HELPERS_DIR}" \

@@ -2,6 +2,7 @@
 require_once(__DIR__ . '/getConf.php');
 require_once(__DIR__ . '/frontmatter.php');
 require_once(__DIR__ . '/jsonld.php');
+require_once(__DIR__ . '/opengraph.php');
 require_once(__DIR__ . '/llms-lib.php');
 require_once(__DIR__ . '/public-url.php');
 require_once(__DIR__ . '/rss-lib.php');

@@ -1,5 +1,6 @@
 ---
 title: Search Integration Example
+description-meta: Add a local full-text search index and search interface to an SMGen site.
 ---
 
 # Search Integration Example

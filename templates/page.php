@@ -41,6 +41,7 @@ $if(canonical)$
 $endif$
 	<meta name="title" content="$if(pagetitle)$${pagetitle}$else$${title}$endif$">
 <?php renderJsonLd($frontmatter, $pageFile); ?>
+<?php renderOpenGraph($frontmatter, $pageFile); ?>
 	<link rel="icon" type="image/png" href="<?=escapeHtml(resolveAssetUrl('/icon-16.png'))?>">
 	<link rel="sitemap" href="<?=escapeHtml(resolveAssetUrl('/sitemap.xml'))?>" />
 <?php if(llmsEnabled()): ?>

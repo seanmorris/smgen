@@ -1,5 +1,6 @@
 ---
 title: Customization
+description-meta: Add assets, change templates and themes, or override build helpers.
 weight: 5
 llms:
   section: guides
@@ -166,6 +167,7 @@ A minimal template can render named regions around Pandoc's page body:
   $for(css)$<link rel="stylesheet" href="$css$" />$endfor$
   $styles.html()$
   <?php renderJsonLd($frontmatter, $pageFile); ?>
+  <?php renderOpenGraph($frontmatter, $pageFile); ?>
 </head>
 <body>
   <?php if (menuRegionExists('header')): ?>
@@ -196,6 +198,9 @@ For a Markdown source, the extension-specific names are `md-page.php` and
 
 Keep the `renderJsonLd` call when a custom template should emit the page's
 `jsonld` frontmatter.
+Keep `renderOpenGraph` to include automatic and inherited social metadata.
+Existing project-owned templates need this call added inside `<head>`; remove
+any manually authored OG tags that the renderer replaces to avoid duplicates.
 <!-- </how> -->
 
 ## Reuse a Template Process
@@ -219,6 +224,7 @@ return static function(PageContext $page): void {
 <head>
   <meta charset="utf-8" />
   <title>$if(pagetitle)$${pagetitle}$else$${title}$endif$</title>
+  <?=$page->renderOpenGraph()?>
 </head>
 <body data-page="<?=$page->escape($page->currentPage())?>">
   <article>$body$</article>
@@ -229,9 +235,9 @@ return static function(PageContext $page): void {
 ```
 
 `PageContext` provides `config()`, `frontmatter()`, `metadata()`, source and
-destination paths, `assetUrl()`, `escape()`, JSON-LD output, menu rendering,
-breadcrumb trails, and RSS and `llms.txt` discovery. Use `renderFragment()` for reusable header
-and footer providers inside `TEMPLATE_DIR`.
+destination paths, `assetUrl()`, `escape()`, JSON-LD and Open Graph output,
+menu rendering, breadcrumb trails, and RSS and `llms.txt` discovery. Use
+`renderFragment()` for reusable header and footer providers inside `TEMPLATE_DIR`.
 
 The callable receives a new context for each page. Do not keep page data in
 static variables or mutate shared globals. A provider may emit its template or
@@ -252,8 +258,8 @@ Set project-wide include defaults through `HEADER` and `FOOTER`, or select them
 for one page with frontmatter:
 
 ```yaml
-header: templates/product-header.php
-footer: templates/product-footer.php
+HEADER: templates/product-header.php
+FOOTER: templates/product-footer.php
 ```
 
 Both paths must resolve inside `TEMPLATE_DIR`. A reusable page provider must

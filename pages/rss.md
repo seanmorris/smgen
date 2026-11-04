@@ -1,5 +1,6 @@
 ---
 title: RSS Feeds
+description-meta: Generate named RSS feeds from page dates, flags, and custom YAML data.
 weight: 4.5
 llms:
   section: guides

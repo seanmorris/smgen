@@ -139,6 +139,19 @@ final class PageContext
 		}
 	}
 
+	/** Render inherited Open Graph metadata into escaped head elements. */
+	public function renderOpenGraph(): string
+	{
+		return \openGraphDocument($this->page->frontmatter, $this->page->source, [
+			'configuration' => $this->config('OPENGRAPH', true),
+			'baseUrl' => (string) $this->config('BASE_URL', ''),
+			'productName' => $this->config('PRODUCT_NAME', ''),
+			'pagesRoot' => (string) $this->config('PAGES_DIR', './pages'),
+			'currentPage' => $this->currentPage(),
+			'stagingRoot' => (string) $this->config('SMGEN_BUILD_DIR', ''),
+		]);
+	}
+
 	/** Report whether the project has enabled llms.txt generation. */
 	public function llmsEnabled(): bool
 	{

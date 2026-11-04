@@ -1,5 +1,6 @@
 ---
 title: License
+description-meta: Read the Apache License 2.0 terms for using and distributing SMGen.
 weight: 100000
 noSearch: true
 ---

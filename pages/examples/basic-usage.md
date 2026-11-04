@@ -1,5 +1,6 @@
 ---
 title: Basic Usage Example
+description-meta: Create a project, write a home page, and build a static site with SMGen.
 ---
 
 # Basic Usage Example

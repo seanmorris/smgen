@@ -1,5 +1,6 @@
 ---
 title: macOS
+description-meta: Install SMGen dependencies on macOS with Homebrew and PECL.
 llms:
   section: optional
   description: Install SMGen dependencies on macOS with Homebrew and PECL.

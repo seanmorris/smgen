@@ -1,5 +1,6 @@
 ---
 title: Writing Pages
+description-meta: Write Markdown pages and configure page or directory frontmatter.
 weight: 1
 llms:
   section: start
@@ -86,6 +87,7 @@ SMGen-specific page fields include:
 - `breadcrumbs`: the page's ancestors as a list of `title` and optional `path`
   entries, replacing the trail derived from menus; `false` renders no trail.
 - `jsonld`: JSON-LD structured data emitted by the default template.
+- `opengraph`: Open Graph overrides or `false` to disable social metadata.
 - `llms`: membership and link metadata for the generated `llms.txt` index.
 
 The default template also uses Pandoc metadata such as `pagetitle`, `author`,
@@ -96,6 +98,22 @@ Paths in `template`, `header`, and `footer` must resolve inside `TEMPLATE_DIR`.
 A path that escapes that directory fails the build before output replacement.
 <!-- </how> -->
 <!-- </what> -->
+
+## Open Graph
+
+The default templates generate Open Graph tags from page titles, descriptions,
+and public URLs. Configure a site-wide share banner with `OPENGRAPH` in site
+YAML, then override it through `opengraph` in directory or page metadata:
+
+```yaml
+opengraph:
+  og:image:
+    url: /images/install-preview.png
+    alt: The installation screen
+```
+
+See [Open Graph](opengraph.html) for automatic defaults, inheritance, structured
+media, validation, and custom template integration.
 
 ## JSON-LD
 
@@ -239,6 +257,7 @@ Directory fields include:
 - `leftBarLink`: include the directory and its descendants in legacy navigation.
 - `menus`: named flat or tree menus that receive the directory as a group.
 - `llms`: inherited `llms.txt` section and link defaults for descendants.
+- `opengraph`: inherited Open Graph defaults, or `false` to disable them.
 
 A `.fm.yaml` file may contain a plain YAML mapping or use page-style opening and
 closing `---` markers.
