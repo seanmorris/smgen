@@ -252,6 +252,20 @@ smgen init --reusable-templates
 Existing projects can keep `.php` templates. The PHP build engine supports both
 modes in the same site.
 
+## Small Screens
+
+The default page templates render three panels: the sidebar menu, the article,
+and the page outline. Above `80rem` they sit side by side. Below that width the
+outline folds into an "On this page" button above the article, and below
+`64rem` the sidebar folds into a "Menu" button beside it. Each button carries
+`data-toggle-panel` with the body class it controls (`toc-open` or
+`menu-open`); `main.js` toggles the class and keeps `aria-expanded` current.
+A custom template can reuse the same contract by giving a button
+`data-toggle-panel="<class>"` and styling the panel under `body.<class>`.
+
+The templates also emit a skip link to `#content`, label the sidebar and
+outline landmarks, and add hover permalinks to anchored headings.
+
 ## Change Header and Footer Includes
 
 Set project-wide include defaults through `HEADER` and `FOOTER`, or select them

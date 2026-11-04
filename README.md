@@ -26,6 +26,8 @@ SMGen supports:
 - concurrent Pandoc conversion sized to the machine (`BUILD_JOBS`)
 - atomic output replacement with rollback after failed builds
 - local serving, Linux file watching, and spell checking
+- responsive default templates with a collapsible menu and page outline on
+  small screens
 
 ## Requirements
 

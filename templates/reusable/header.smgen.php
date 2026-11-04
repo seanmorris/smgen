@@ -27,7 +27,7 @@ return static function(PageContext $page): void {
 				<div class = "header-fill">
 					<?php if((string) $page->config('SEARCH_ENABLED') === '1'): ?>
 					<div class = "search-wrapper">
-						<input id="search-query" type="search" placeholder="search" aria-label="Search" aria-controls="search-results" autocomplete="off" data-search-index="<?=$page->escape($page->assetUrl('/search.bin'))?>" data-search-reader="<?=$page->escape($page->assetUrl((string) $page->config('SEARCH_READER')))?>" data-search-results="#search-results" />
+						<input id="search-query" type="search" placeholder="Search" aria-label="Search" aria-controls="search-results" autocomplete="off" data-search-index="<?=$page->escape($page->assetUrl('/search.bin'))?>" data-search-reader="<?=$page->escape($page->assetUrl((string) $page->config('SEARCH_READER')))?>" data-search-results="#search-results" />
 						<ul class="search-menu" id="search-results" aria-live="polite"></ul>
 					</div>
 					<?php endif; ?>

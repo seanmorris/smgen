@@ -20,9 +20,9 @@
 	--muted: #8CA0B3;  /* subtle labels */
 
 	/* UI surface tokens */
-	--surface-0: color-mix(in srgb, color-mix(in oklab, var(--acc-violet)  15%, #000000), transparent 30%);
-	--surface-1: color-mix(in srgb, color-mix(in oklab, var(--acc-magenta) 30%, #000000), transparent 40%);
-	--surface-2: color-mix(in srgb, color-mix(in oklab, var(--acc-gold)    20%, #000000), transparent 40%);
+	--surface-0: color-mix(in srgb, color-mix(in oklab, var(--acc-violet)  15%, #000000), transparent 18%);
+	--surface-1: color-mix(in srgb, color-mix(in oklab, var(--acc-magenta) 30%, #000000), transparent 35%);
+	--surface-2: color-mix(in srgb, color-mix(in oklab, var(--acc-gold)    20%, #000000), transparent 35%);
 	--surface-3: color-mix(in srgb, color-mix(in oklab, var(--acc-gold)    20%, #F3F6FF), transparent 25%);
 
 	--border: color-mix(in oklab, var(--fg-1) 15%, transparent);
@@ -49,9 +49,9 @@
 	--fg-1: #3C3860;
 	--muted: #6F7A92;
 
-	--surface-0: color-mix(in srgb, color-mix(in oklab, var(--acc-violet)  10%, #F7F8FF), transparent 15%);
-	--surface-1: color-mix(in srgb, color-mix(in oklab, var(--acc-magenta) 30%, #F3F6FF), transparent 20%);
-	--surface-2: color-mix(in srgb, color-mix(in oklab, var(--acc-gold)    20%, #F3F6FF), transparent 25%);
+	--surface-0: color-mix(in srgb, color-mix(in oklab, var(--acc-violet)   8%, #FBFBFF), transparent 6%);
+	--surface-1: color-mix(in srgb, color-mix(in oklab, var(--acc-violet)  16%, #F7F8FF), transparent 10%);
+	--surface-2: color-mix(in srgb, color-mix(in oklab, var(--acc-gold)    14%, #F7F8FF), transparent 10%);
 	--surface-3: color-mix(in srgb, color-mix(in oklab, var(--acc-gold)    20%, #000000),   transparent 40%);
 
 	--border: color-mix(in oklab, #3C3860 18%, transparent);
@@ -64,9 +64,7 @@
 	--success: #00B97A;
 	--warning: #C29600;
 	--danger:  #E1324A;
-}
 
-:root.theme-cosmic.light .sourceCode {
-	filter: invert(1) contrast(1.25);
-	background-color: #111;
+	--code-bg: #F1EFFB;
+	--code-fg: #2A2838;
 }

@@ -103,14 +103,23 @@ $endif$
 <?php endforeach; ?>
 </head>
 <body>
+	<a class="skip-link" href="#content">Skip to content</a>
 	<?=$page->renderFragment((string) $header)?>
 	<section class = "below-fold">
+		<div class = "page-rule page-tools">
+			<?php if($leftBarShow): ?>
+			<button type="button" id="burgerButton" data-toggle-panel="menu-open" aria-expanded="false" aria-controls="site-navigation">Menu</button>
+			<?php endif; ?>
+			$if(toc)$
+			<button type="button" data-toggle-panel="toc-open" aria-expanded="false" aria-controls="page-outline">On this page</button>
+			$endif$
+		</div>
 		<div class = "page-rule row">
 			<?php if($leftBarShow): ?>
-				<nav class = "main"><?=$page->renderNavBar()?></nav>
+				<nav class = "main" id="site-navigation" aria-label="Site"><?=$page->renderNavBar()?></nav>
 			<?php endif; ?>
 			<div class = "page-content">
-				<article $if(itemtype)$ itemscope itemtype = "https://${itemtype}" $endif$>
+				<article id="content" $if(itemtype)$ itemscope itemtype = "https://${itemtype}" $endif$>
 				<?=$page->renderBreadcrumbs()?>
 				$for(microdata/pairs)$
 				<meta itemprop = "${microdata.key}" content = "${microdata.value}" />
@@ -118,10 +127,10 @@ $endif$
 				$body$
 				</article>
 				$if(toc)$
-				<nav class = "table-of-contents">
-					<span class = "wide-only">on this page:</span>
+				<nav class = "table-of-contents" id="page-outline" aria-label="On this page">
+					<p class = "toc-label">On this page</p>
 					${toc}
-					<span class = "wide-only"><a href = "#">top</a></span>
+					<a class = "toc-top" href = "#">Back to top</a>
 				</nav>
 				$endif$
 			</div>

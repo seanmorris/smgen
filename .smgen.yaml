@@ -63,9 +63,22 @@ llms:
       title: Optional
       weight: 100
 
-ICONS:
-  - class: github-icon
-    title: github
-    href:  https://github.com/seanmorris/smgen
-    text: null
-    stc: null
+menus:
+  footer:
+    label: Links
+    renderer: flat
+    links:
+      - id: github
+        href: https://github.com/seanmorris/smgen
+        title: GitHub
+      - id: npm
+        href: https://www.npmjs.com/package/smgen
+        title: npm
+      - id: llms
+        href: /llms.txt
+        title: llms.txt
+      - id: license
+        page: LICENSE.md
+        title: License
+menuRegions:
+  footer: [footer]

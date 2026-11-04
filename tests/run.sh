@@ -2007,6 +2007,31 @@ test_logo_preserves_its_aspect_ratio()
 	assert_file_contains "${ROOT_DIR}/static/default.css" $'a.logo img.logo-image {\n\twidth: 6rem;\n\theight: auto;'
 }
 
+test_default_templates_adapt_to_small_screens()
+{
+	begin_test "small-screens"
+	local site
+	site="$(make_temp_site)"
+	CURRENT_SITE="${site}"
+	printf '%s\n' '---' 'title: Home' '---' '' '# Hello' '' '## Section' '' 'Text.' > "${site}/pages/index.md"
+	(
+		cd "${site}"
+		"${SMGEN}" build > "${DEBUG_DIR}/${CURRENT_TEST}.log" 2>&1
+	)
+	assert_file_contains "${site}/docs/index.html" '<a class="skip-link" href="#content">Skip to content</a>'
+	assert_file_contains "${site}/docs/index.html" '<article id="content"'
+	assert_file_contains "${site}/docs/index.html" 'id="site-navigation" aria-label="Site"'
+	assert_file_contains "${site}/docs/index.html" 'id="burgerButton" data-toggle-panel="menu-open" aria-expanded="false" aria-controls="site-navigation"'
+	assert_file_contains "${site}/docs/index.html" 'data-toggle-panel="toc-open" aria-expanded="false" aria-controls="page-outline"'
+	assert_file_contains "${site}/docs/index.html" 'id="page-outline" aria-label="On this page"'
+	assert_file_contains "${site}/docs/index.html" '<p class = "toc-label">On this page</p>'
+	assert_file_contains "${ROOT_DIR}/static/default.css" '@media (max-width: 80rem) {'
+	assert_file_contains "${ROOT_DIR}/static/default.css" '@media (max-width: 64rem) {'
+	assert_file_contains "${ROOT_DIR}/static/default.css" 'body.menu-open nav.main {'
+	assert_file_contains "${ROOT_DIR}/static/default.css" 'body.toc-open nav.table-of-contents {'
+	assert_file_contains "${ROOT_DIR}/static/main.js" "document.querySelectorAll('[data-toggle-panel]')"
+}
+
 test_php_engine_preserves_legacy_output_and_template_isolation()
 {
 	begin_test "php-engine-compatibility"
@@ -2446,6 +2471,7 @@ main()
 	test_external_links_use_noopener
 	test_primary_mousedown_starts_navigation
 	test_logo_preserves_its_aspect_ratio
+	test_default_templates_adapt_to_small_screens
 	test_php_engine_preserves_legacy_output_and_template_isolation
 	test_reusable_template_provider_loads_once
 	test_versioned_plugin_contributions_and_hooks

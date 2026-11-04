@@ -142,15 +142,70 @@ document.addEventListener('mouseout', event => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-	const button = document.getElementById('burgerButton');
+	// Small-screen panel toggles: each button names the body class it controls.
+	for(const button of document.querySelectorAll('[data-toggle-panel]'))
+	{
+		button.addEventListener('click', () => {
+			const isOpen = document.body.classList.toggle(button.getAttribute('data-toggle-panel'));
+			button.setAttribute('aria-expanded', String(isOpen));
+			button.setAttribute('data-open', String(isOpen));
+		});
+	}
 
-	button && button.addEventListener('click', () => {
-		const newValue = button.getAttribute('data-open') === 'false' || button.getAttribute('data-open') === '';
-		button.setAttribute('data-open', newValue);
-		newValue
-			? document.body.classList.add('menu-open')
-			: document.body.classList.remove('menu-open');
-	});
+	// Section permalinks appear on hover beside each anchored heading.
+	for(const heading of document.querySelectorAll('article h2[id], article h3[id], article h4[id]'))
+	{
+		const anchor = document.createElement('a');
+		anchor.className = 'heading-anchor';
+		anchor.href = '#' + heading.id;
+		anchor.setAttribute('aria-label', 'Link to this section');
+		anchor.textContent = '#';
+		heading.append(anchor);
+	}
+
+	// Highlight the outline entry for the section currently being read.
+	const outline = document.querySelector('nav.table-of-contents');
+	if(outline)
+	{
+		const entries = new Map();
+		for(const link of outline.querySelectorAll('a[href^="#"]'))
+		{
+			const id = decodeURIComponent(link.getAttribute('href').slice(1));
+			if(id) entries.set(id, link);
+		}
+		const headings = [...document.querySelectorAll('article [id]')].filter(element => entries.has(element.id));
+		let active = null;
+		let pending = false;
+
+		const update = () => {
+			pending = false;
+			const threshold = Math.min(160, window.innerHeight / 4);
+			let current = headings[0] ?? null;
+			for(const heading of headings)
+			{
+				if(heading.getBoundingClientRect().top > threshold) break;
+				current = heading;
+			}
+			const id = current ? current.id : null;
+			if(id === active) return;
+			entries.get(active)?.classList.remove('toc-active');
+			entries.get(id)?.classList.add('toc-active');
+			active = id;
+		};
+
+		const schedule = () => {
+			if(pending) return;
+			pending = true;
+			requestAnimationFrame(update);
+		};
+
+		if(headings.length)
+		{
+			window.addEventListener('scroll', schedule, { passive: true });
+			window.addEventListener('resize', schedule);
+			update();
+		}
+	}
 
 	const codeBlocks = document.querySelectorAll('div.sourceCode');
 

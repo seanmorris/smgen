@@ -20,7 +20,7 @@
 				<div class = "header-fill">
 					<?php if((string) getConf('SEARCH_ENABLED') === '1'): ?>
 					<div class = "search-wrapper">
-						<input id="search-query" type="search" placeholder="search" aria-label="Search" aria-controls="search-results" autocomplete="off" data-search-index="<?=escapeHtml(resolveAssetUrl('/search.bin'))?>" data-search-reader="<?=escapeHtml(resolveAssetUrl(getConf('SEARCH_READER')))?>" data-search-results="#search-results" />
+						<input id="search-query" type="search" placeholder="Search" aria-label="Search" aria-controls="search-results" autocomplete="off" data-search-index="<?=escapeHtml(resolveAssetUrl('/search.bin'))?>" data-search-reader="<?=escapeHtml(resolveAssetUrl(getConf('SEARCH_READER')))?>" data-search-results="#search-results" />
 						<ul class="search-menu" id="search-results" aria-live="polite"></ul>
 					</div>
 					<?php endif; ?>
