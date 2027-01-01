@@ -1,27 +1,33 @@
-function resolveLines(...args)
+// Bound highlight ranges to the lines that exist, including malformed metadata.
+function resolveLines(lineCount, ...args)
 {
-	const lines = [];
+	const lines = new Set();
 	for(const arg of args)
 	{
-		if(typeof arg === 'number')
+		const match = String(arg).trim().match(/^(\d+)(?:-(\d+))?$/);
+		if(!match) continue;
+		const start = Number(match[1]);
+		const end = match[2] === undefined ? start : Number(match[2]);
+		if(!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start) continue;
+		for(let line = start; line <= Math.min(end, lineCount); line++)
 		{
-			lines.push(arg);
-		}
-
-		if(typeof arg === 'string' && arg.match(/^\d+$/))
-		{
-			lines.push(arg);
-		}
-
-		if(typeof arg === 'string' && arg.match(/^\d+-\d+$/))
-		{
-			const [start, end] = arg.split('-').map(Number);
-			const range = Array(1 + -start + end).fill(0).map((_, i) => i + start);
-			lines.push(...range);
+			lines.add(String(line - 1));
 		}
 	}
 
-	return lines.map(x => String(-1 + Number(x)));
+	return [...lines];
+}
+
+function fragmentId(fragment)
+{
+	try { return decodeURIComponent(fragment); }
+	catch { return fragment; }
+}
+
+function navigationUrl(href)
+{
+	try { return new URL(href, location.href); }
+	catch { return null; }
 }
 
 function flicker(element, timeout)
@@ -53,7 +59,8 @@ document.addEventListener('click', event => {
 
 		if(href)
 		{
-			const url = new URL(href, location);
+			const url = navigationUrl(href);
+			if(!url) return;
 
 			if(url.origin !== window.location.origin)
 			{
@@ -64,7 +71,7 @@ document.addEventListener('click', event => {
 
 			if(url.hash)
 			{
-				const element = document.getElementById(url.hash.substr(1));
+				const element = document.getElementById(fragmentId(url.hash.slice(1)));
 				if(element) flicker(element, 200);
 			}
 		}
@@ -121,8 +128,8 @@ document.addEventListener('mouseover', event => {
 		if(connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '')) return;
 		if(anchor.target || anchor.hasAttribute('download')) return;
 
-		const url = new URL(anchor.href, location.href);
-		if(!/^https?:$/.test(url.protocol) || url.origin !== location.origin) return;
+		const url = navigationUrl(anchor.href);
+		if(!url || !/^https?:$/.test(url.protocol) || url.origin !== location.origin) return;
 		if(url.pathname === location.pathname && url.search === location.search) return;
 		url.hash = '';
 		if(prefetchedUrls.has(url.href)) return;
@@ -143,14 +150,32 @@ document.addEventListener('mouseout', event => {
 
 document.addEventListener('DOMContentLoaded', () => {
 	// Small-screen panel toggles: each button names the body class it controls.
+	const panels = [];
 	for(const button of document.querySelectorAll('[data-toggle-panel]'))
 	{
-		button.addEventListener('click', () => {
-			const isOpen = document.body.classList.toggle(button.getAttribute('data-toggle-panel'));
+		const className = button.getAttribute('data-toggle-panel');
+		const panel = document.getElementById(button.getAttribute('aria-controls'));
+		if(!className || /\s/.test(className) || !panel) continue;
+		const setOpen = isOpen => {
+			document.body.classList.toggle(className, isOpen);
 			button.setAttribute('aria-expanded', String(isOpen));
 			button.setAttribute('data-open', String(isOpen));
+		};
+		button.addEventListener('click', () => setOpen(!document.body.classList.contains(className)));
+		panel.addEventListener('click', event => {
+			if(event.target.closest?.('a[href]') && button.getClientRects().length) setOpen(false);
 		});
+		panels.push({button, className, setOpen});
 	}
+	// Keep navigation usable when scripts are disabled or fail to load.
+	if(panels.length) document.body.classList.add('panels-ready');
+	document.addEventListener('keydown', event => {
+		if(event.key !== 'Escape') return;
+		const open = panels.filter(({button, className}) => button.getClientRects().length && document.body.classList.contains(className));
+		if(!open.length) return;
+		for(const panel of open) panel.setOpen(false);
+		open[0].button.focus();
+	});
 
 	// Section permalinks appear on hover beside each anchored heading.
 	for(const heading of document.querySelectorAll('article h2[id], article h3[id], article h4[id]'))
@@ -170,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const entries = new Map();
 		for(const link of outline.querySelectorAll('a[href^="#"]'))
 		{
-			const id = decodeURIComponent(link.getAttribute('href').slice(1));
+			const id = fragmentId(link.getAttribute('href').slice(1));
 			if(id) entries.set(id, link);
 		}
 		const headings = [...document.querySelectorAll('article [id]')].filter(element => entries.has(element.id));
@@ -222,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const highlight = codeBlock.getAttribute('data-highlight');
 		if(highlight)
 		{
-			const numbers = resolveLines(...highlight.split(',').map(n => n.trim()));
+			const numbers = resolveLines(lines.length, ...highlight.split(','));
 
 			for(const number of numbers)
 			{
@@ -243,11 +268,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			if(attribute.substring(0, prefix.length) === prefix)
 			{
 				const suffix = attribute.substring(prefix.length);
+				if(!suffix || /\s/.test(suffix)) continue;
 				const lineSelectors = codeBlock.getAttribute(attribute).split(',');
 
 				if(!lineSelectors.length) continue;
 
-				const numbers = resolveLines(...lineSelectors.map(n => n.trim()));
+				const numbers = resolveLines(lines.length, ...lineSelectors);
 
 				for(const number of numbers)
 				{

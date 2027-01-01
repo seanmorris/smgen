@@ -261,7 +261,16 @@ outline folds into an "On this page" button above the article, and below
 `data-toggle-panel` with the body class it controls (`toc-open` or
 `menu-open`); `main.js` toggles the class and keeps `aria-expanded` current.
 A custom template can reuse the same contract by giving a button
-`data-toggle-panel="<class>"` and styling the panel under `body.<class>`.
+`data-toggle-panel="<class>"`, pointing `aria-controls` at the panel's ID,
+and styling the panel under `body.<class>`. Panels remain visible until
+JavaScript initializes their controls, so navigation still works without
+scripts. Selecting a link closes its mobile panel; Escape closes open panels
+and returns focus to a toggle button.
+
+Long text and inline code wrap to the available width. Tables and code blocks
+scroll within the article, and images, video, and embedded content stay within
+its width. Touch controls use larger targets, and search inputs retain a
+readable font size.
 
 The templates also emit a skip link to `#content`, label the sidebar and
 outline landmarks, and add hover permalinks to anchored headings.

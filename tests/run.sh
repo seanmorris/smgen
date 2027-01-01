@@ -2032,6 +2032,12 @@ test_default_templates_adapt_to_small_screens()
 	assert_file_contains "${ROOT_DIR}/static/main.js" "document.querySelectorAll('[data-toggle-panel]')"
 }
 
+test_browser_helpers_handle_malformed_content()
+{
+	begin_test "browser-content-errors"
+	node --test "${ROOT_DIR}/tests/browser.test.cjs" > "${DEBUG_DIR}/${CURRENT_TEST}.log" 2>&1
+}
+
 test_php_engine_preserves_legacy_output_and_template_isolation()
 {
 	begin_test "php-engine-compatibility"
@@ -2430,6 +2436,7 @@ EOF
 
 main()
 {
+	test_browser_helpers_handle_malformed_content
 	test_php_engine_has_descriptive_docblocks
 	test_init_creates_a_buildable_project
 	test_init_can_select_reusable_templates
