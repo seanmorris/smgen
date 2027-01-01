@@ -8,6 +8,8 @@ DEBUG_DIR="${SMGEN_TEST_DEBUG_DIR:-${ROOT_DIR}/.ci-debug}"
 CURRENT_TEST=""
 CURRENT_SITE=""
 TEMP_ROOT="$(mktemp -d)"
+# macOS temporary directories can be reached through /var -> /private/var.
+TEMP_ROOT="$(cd "${TEMP_ROOT}" && pwd -P)"
 DEBUG_ENTRIES=()
 
 trap 'rm -rf -- "${TEMP_ROOT}"' EXIT

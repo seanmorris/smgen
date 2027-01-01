@@ -87,7 +87,7 @@ YAML;
 	configExpect($production->get('BASE_URL'), 'https://production.example', 'Cross-layer aliases');
 	configExpect($production->get('styles'), ['/production.css'], 'Lists replace rather than append');
 	configExpect($production->get('opengraph'), ['og:locale' => 'fr_FR'], 'Mappings replace rather than recursively merge');
-	configExpect($production->source('opengraph'), $unit . '/.smgen.production.yaml', 'Source survives alias resolution');
+	configExpect($production->source('opengraph'), realpath($unit . '/.smgen.production.yaml'), 'Source survives alias resolution');
 	$values = [
 		'DEV_PORT' => ['0', 0],
 		'BUILD_JOBS' => ['3', 3],
@@ -125,7 +125,7 @@ YAML;
 			configExpect(getConf('titlePrefix'), null, 'Legacy helper preserves null');
 			configExpect(getConf('plugins'), $config->get('PLUGINS'), 'Legacy helper preserves nested types');
 			getConf('opengraph', $source);
-			configExpect($source, $unit . '/.smgen.yaml', 'Legacy helper preserves source');
+			configExpect($source, realpath($unit . '/.smgen.yaml'), 'Legacy helper preserves source');
 			configEnvironment(['OPENGRAPH' => 'false'], static fn() => configExpect(getConf('opengraph'), false, 'Runtime overrides are not cached'));
 		}
 		finally { chdir($previousDirectory); }
