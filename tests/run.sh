@@ -8,6 +8,8 @@ DEBUG_DIR="${SMGEN_TEST_DEBUG_DIR:-${ROOT_DIR}/.ci-debug}"
 CURRENT_TEST=""
 CURRENT_SITE=""
 TEMP_ROOT="$(mktemp -d)"
+# macOS temporary directories can be reached through /var -> /private/var.
+TEMP_ROOT="$(cd "${TEMP_ROOT}" && pwd -P)"
 DEBUG_ENTRIES=()
 
 trap 'rm -rf -- "${TEMP_ROOT}"' EXIT
@@ -177,6 +179,7 @@ EOF
 	assert_file_exists "${site}/public/index.html"
 	assert_file_exists "${site}/static/vendor/smgen-search/SearchReader.mjs"
 	assert_file_contains "${site}/public/index.html" 'Initialized'
+	assert_file_contains "${site}/public/index.html" 'property="og:title" content="Home"'
 }
 
 test_php_engine_has_descriptive_docblocks()
@@ -216,6 +219,7 @@ EOF
 	assert_file_exists "${site}/templates/header.smgen.php"
 	assert_file_exists "${site}/templates/footer.smgen.php"
 	assert_file_contains "${site}/docs/index.html" 'Reusable Home'
+	assert_file_contains "${site}/docs/index.html" 'property="og:title" content="Reusable Home"'
 }
 
 test_default_build_generates_expected_output()
@@ -700,6 +704,24 @@ EOF
 	assert_file_contains "${DEBUG_DIR}/${CURRENT_TEST}-list.log" 'pages/index.md'
 	assert_file_contains "${site}/docs/index.html" 'Cost is $10 and $title$'
 	assert_file_excludes "${site}/docs/index.html" 'Replacement'
+}
+
+test_canonical_typed_configuration()
+{
+	begin_test "configuration"
+	local site
+	site="$(make_temp_site)"
+	CURRENT_SITE="${site}"
+	php "${ROOT_DIR}/tests/configuration.php" "${site}" > "${DEBUG_DIR}/${CURRENT_TEST}.log" 2>&1
+}
+
+test_opengraph_metadata()
+{
+	begin_test "opengraph"
+	local site
+	site="$(make_temp_site)"
+	CURRENT_SITE="${site}"
+	php "${ROOT_DIR}/tests/opengraph.php" "${site}" > "${DEBUG_DIR}/${CURRENT_TEST}.log" 2>&1
 }
 
 test_successful_build_replaces_the_complete_output()
@@ -1987,6 +2009,37 @@ test_logo_preserves_its_aspect_ratio()
 	assert_file_contains "${ROOT_DIR}/static/default.css" $'a.logo img.logo-image {\n\twidth: 6rem;\n\theight: auto;'
 }
 
+test_default_templates_adapt_to_small_screens()
+{
+	begin_test "small-screens"
+	local site
+	site="$(make_temp_site)"
+	CURRENT_SITE="${site}"
+	printf '%s\n' '---' 'title: Home' '---' '' '# Hello' '' '## Section' '' 'Text.' > "${site}/pages/index.md"
+	(
+		cd "${site}"
+		"${SMGEN}" build > "${DEBUG_DIR}/${CURRENT_TEST}.log" 2>&1
+	)
+	assert_file_contains "${site}/docs/index.html" '<a class="skip-link" href="#content">Skip to content</a>'
+	assert_file_contains "${site}/docs/index.html" '<article id="content"'
+	assert_file_contains "${site}/docs/index.html" 'id="site-navigation" aria-label="Site"'
+	assert_file_contains "${site}/docs/index.html" 'id="burgerButton" data-toggle-panel="menu-open" aria-expanded="false" aria-controls="site-navigation"'
+	assert_file_contains "${site}/docs/index.html" 'data-toggle-panel="toc-open" aria-expanded="false" aria-controls="page-outline"'
+	assert_file_contains "${site}/docs/index.html" 'id="page-outline" aria-label="On this page"'
+	assert_file_contains "${site}/docs/index.html" '<p class = "toc-label">On this page</p>'
+	assert_file_contains "${ROOT_DIR}/static/default.css" '@media (max-width: 80rem) {'
+	assert_file_contains "${ROOT_DIR}/static/default.css" '@media (max-width: 64rem) {'
+	assert_file_contains "${ROOT_DIR}/static/default.css" 'body.menu-open nav.main {'
+	assert_file_contains "${ROOT_DIR}/static/default.css" 'body.toc-open nav.table-of-contents {'
+	assert_file_contains "${ROOT_DIR}/static/main.js" "document.querySelectorAll('[data-toggle-panel]')"
+}
+
+test_browser_helpers_handle_malformed_content()
+{
+	begin_test "browser-content-errors"
+	node --test "${ROOT_DIR}/tests/browser.test.cjs" > "${DEBUG_DIR}/${CURRENT_TEST}.log" 2>&1
+}
+
 test_php_engine_preserves_legacy_output_and_template_isolation()
 {
 	begin_test "php-engine-compatibility"
@@ -2348,6 +2401,7 @@ NODE
 	)
 	assert_file_exists "${consumer}/node_modules/smgen/helpers/bootstrap.php"
 	assert_file_exists "${consumer}/node_modules/smgen/helpers/jsonld.php"
+	assert_file_exists "${consumer}/node_modules/smgen/helpers/opengraph.php"
 	assert_file_exists "${consumer}/node_modules/smgen/helpers/llms.php"
 	assert_file_exists "${consumer}/node_modules/smgen/templates/page.php"
 	assert_file_exists "${consumer}/node_modules/smgen/templates/reusable/page.smgen.php"
@@ -2379,10 +2433,12 @@ EOF
 		PATH="${consumer}/node_modules/.bin:${PATH}" smgen build > "${DEBUG_DIR}/${CURRENT_TEST}-build.log" 2>&1
 	)
 	assert_file_contains "${site}/docs/index.html" 'Packed Site'
+	assert_file_contains "${site}/docs/index.html" 'property="og:title" content="Packed Site"'
 }
 
 main()
 {
+	test_browser_helpers_handle_malformed_content
 	test_php_engine_has_descriptive_docblocks
 	test_init_creates_a_buildable_project
 	test_init_can_select_reusable_templates
@@ -2395,8 +2451,10 @@ main()
 	test_project_can_inherit_core_static_assets
 	test_project_can_select_specific_core_assets
 	test_yaml_lists_and_environment_precedence
+	test_canonical_typed_configuration
 	test_frontmatter_controls_templates_navigation_and_toc
 	test_jsonld_frontmatter
+	test_opengraph_metadata
 	test_successful_build_replaces_the_complete_output
 	test_failed_build_preserves_previous_output
 	test_early_build_failure_reports_original_error
@@ -2422,6 +2480,7 @@ main()
 	test_external_links_use_noopener
 	test_primary_mousedown_starts_navigation
 	test_logo_preserves_its_aspect_ratio
+	test_default_templates_adapt_to_small_screens
 	test_php_engine_preserves_legacy_output_and_template_isolation
 	test_reusable_template_provider_loads_once
 	test_versioned_plugin_contributions_and_hooks

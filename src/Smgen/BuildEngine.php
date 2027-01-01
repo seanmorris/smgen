@@ -548,6 +548,7 @@ final class BuildEngine
 		$pageEnvironment = array_merge($environment, [
 			'CURRENT_PAGE' => $page->publicPath(),
 			'SMGEN_PAGE_FILE' => $page->source,
+			'SMGEN_BUILD_DIR' => $buildDir,
 			'STYLES' => implode("\n", $styles),
 			'SCRIPTS' => implode("\n", array_values(array_unique(array_merge($contributions['head'], $this->stringList($this->config->get('SCRIPTS'), 'SCRIPTS'))))),
 			'DEFER_SCRIPTS' => implode("\n", array_values(array_unique(array_merge($contributions['defer'], $this->stringList($this->config->get('DEFER_SCRIPTS'), 'DEFER_SCRIPTS'))))),

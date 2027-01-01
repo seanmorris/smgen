@@ -1,5 +1,6 @@
 ---
 title: Deployment
+description-meta: Publish the generated files on a static host or GitHub Pages.
 weight: 6
 llms:
   section: guides
@@ -21,8 +22,10 @@ Set `BASE_URL` to the site's public root before a production build:
 BASE_URL=https://example.com/project smgen build
 ```
 
-SMGen uses this value for stylesheet, script, navigation, search, and sitemap
-URLs. It accepts the value with or without a trailing slash.
+SMGen uses this value for stylesheet, script, navigation, search, sitemap,
+and Open Graph URLs. It accepts the value with or without a trailing slash.
+Open Graph requires an absolute HTTP(S) base to publish local image and page
+URLs. Local builds with an empty or relative base quietly omit those OG tags.
 <!-- </where> -->
 <!-- </how> -->
 

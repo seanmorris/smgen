@@ -12,6 +12,7 @@ SMGen supports:
 
 - YAML frontmatter for pages and directories
 - JSON-LD structured data from page frontmatter
+- automatic Open Graph tags with site banners, section defaults, and page overrides
 - PHP and Pandoc templates
 - reusable PHP template providers and isolated legacy templates
 - named menus with flat and tree renderers, plus renderers that plugins register
@@ -25,6 +26,8 @@ SMGen supports:
 - concurrent Pandoc conversion sized to the machine (`BUILD_JOBS`)
 - atomic output replacement with rollback after failed builds
 - local serving, Linux file watching, and spell checking
+- responsive default templates with a collapsible menu and page outline on
+  small screens
 
 ## Requirements
 
@@ -117,6 +120,13 @@ SMGen reads configuration from the current working directory. Precedence runs
 from built-in defaults through YAML, environment-specific YAML, `.smgen-rc`,
 `.env`, and caller-provided environment values.
 
+YAML settings use lowercase or camelCase names such as `opengraph`, `baseUrl`,
+and `rssFeeds`. Uppercase YAML names remain supported; environment variables
+use `OPENGRAPH`, `BASE_URL`, and `RSS_FEEDS`. Structured environment values
+accept JSON, and lists also accept newline-separated entries. See
+[Configuration](https://seanmorris.github.io/smgen/configuration.html) for types
+and examples.
+
 ## Commands
 
 ```text
@@ -147,6 +157,7 @@ The hosted documentation is the canonical reference:
 - [Navigation and Plugins](https://seanmorris.github.io/smgen/navigation.html)
 - [Build Plugins](https://seanmorris.github.io/smgen/plugins.html)
 - [RSS Feeds](https://seanmorris.github.io/smgen/rss.html)
+- [Open Graph](https://seanmorris.github.io/smgen/opengraph.html)
 - [llms.txt](https://seanmorris.github.io/smgen/llms.html)
 - [Customization](https://seanmorris.github.io/smgen/customization.html)
 - [Deployment](https://seanmorris.github.io/smgen/deployment.html)
@@ -166,8 +177,8 @@ bash ./tests/run.sh
 
 The regression suite covers configuration precedence, frontmatter, templates,
 output rollback, hooks, path safety, static assets, search, sitemap output,
-`llms.txt`, RSS output, legacy navigation, named menus, plugins, and plugin
-renderers.
+`llms.txt`, RSS output, Open Graph metadata, legacy navigation, named menus,
+plugins, and plugin renderers.
 
 ### Publish a Release
 

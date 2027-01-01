@@ -1,5 +1,6 @@
 ---
 title: Search Integration Example
+description-meta: Add a local full-text search index and search interface to an SMGen site.
 ---
 
 # Search Integration Example
@@ -24,9 +25,9 @@ npm install --global smgen-search@0.1.1
 Enable search in `.smgen.yaml`:
 
 ```yaml
-SEARCH_ENABLED: 1
-SEARCH_READER: /vendor/smgen-search/SearchReader.mjs
-DEFER_SCRIPTS:
+searchEnabled: 1
+searchReader: /vendor/smgen-search/SearchReader.mjs
+deferScripts:
   - /search.js
 ```
 

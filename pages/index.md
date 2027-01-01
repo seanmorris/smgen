@@ -1,5 +1,6 @@
 ---
 title: Getting Started
+description-meta: Install SMGen, create a site, and build its first page.
 weight: 0
 llms:
   section: start

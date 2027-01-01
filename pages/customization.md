@@ -1,5 +1,6 @@
 ---
 title: Customization
+description-meta: Add assets, change templates and themes, or override build helpers.
 weight: 5
 llms:
   section: guides
@@ -19,12 +20,12 @@ Place browser assets under `static/`, then add their published URLs to
 `.smgen.yaml`:
 
 ```yaml
-STYLES:
+styles:
   - /default.css
   - /theme.css
-DEFER_SCRIPTS:
+deferScripts:
   - /main.js
-BODY_SCRIPTS:
+bodyScripts:
   - /analytics.js
 ```
 
@@ -44,11 +45,11 @@ Deferred, it can only correct the page after it has been drawn.
 Inline local files when an extra request would cost more than the added HTML:
 
 ```yaml
-INLINE_STYLES:
+inlineStyles:
   - static/critical.css
-INLINE_SCRIPTS:
+inlineScripts:
   - static/critical.js
-INLINE_BODY_SCRIPTS:
+inlineBodyScripts:
   - static/after-content.js
 ```
 
@@ -65,13 +66,13 @@ assets. Existing projects can consume later core assets in either of two ways.
 Copy the complete built-in asset tree before applying project overrides:
 
 ```yaml
-INHERIT_CORE_STATIC: 1
+inheritCoreStatic: 1
 ```
 
 Copy selected files only:
 
 ```yaml
-CORE_ASSETS:
+coreAssets:
   - scrollbar.css
   - default.css
   - main.js
@@ -98,12 +99,30 @@ properties. Load a theme after `default.css` and override the values you need:
 ```
 
 ```yaml
-DEFAULT_THEME: theme-project
-STYLES:
+defaultTheme: theme-project
+styles:
   - /scrollbar.css
   - /default.css
   - /theme.css
 ```
+
+The default templates preload the Cosmic and Techno background images. In
+browsers with cross-document view transitions, navigation keeps the previous
+page visible until the next background is decoded, then switches without a
+fade. The wait is capped at one second; failed images and browsers without
+transition support still allow normal navigation. The background itself is
+painted on `html`, using `--background`.
+
+For a custom image background, add a preload to your template's `<head>` with
+the `data-smgen-background` attribute so it participates in the same wait:
+
+```php
+<link rel="preload" as="image" fetchpriority="high" data-smgen-background
+      href="<?=escapeHtml(resolveAssetUrl('/background.jpg'))?>">
+```
+
+In a reusable template, use `$page->escape($page->assetUrl('/background.jpg'))`
+for the URL. Use the same image URL as your theme's CSS background.
 
 `scrollbar.css` ships beside the default stylesheet. It reserves the viewport
 scrollbar gutter so centred content does not shift between pages that scroll
@@ -113,9 +132,9 @@ before `default.css`; a site with its own stylesheet can use the same rules
 without the rest of the default theme:
 
 ```yaml
-CORE_ASSETS:
+coreAssets:
   - scrollbar.css
-STYLES:
+styles:
   - /scrollbar.css
   - /site.css
 ```
@@ -148,6 +167,7 @@ A minimal template can render named regions around Pandoc's page body:
   $for(css)$<link rel="stylesheet" href="$css$" />$endfor$
   $styles.html()$
   <?php renderJsonLd($frontmatter, $pageFile); ?>
+  <?php renderOpenGraph($frontmatter, $pageFile); ?>
 </head>
 <body>
   <?php if (menuRegionExists('header')): ?>
@@ -178,6 +198,9 @@ For a Markdown source, the extension-specific names are `md-page.php` and
 
 Keep the `renderJsonLd` call when a custom template should emit the page's
 `jsonld` frontmatter.
+Keep `renderOpenGraph` to include automatic and inherited social metadata.
+Existing project-owned templates need this call added inside `<head>`; remove
+any manually authored OG tags that the renderer replaces to avoid duplicates.
 <!-- </how> -->
 
 ## Reuse a Template Process
@@ -201,6 +224,7 @@ return static function(PageContext $page): void {
 <head>
   <meta charset="utf-8" />
   <title>$if(pagetitle)$${pagetitle}$else$${title}$endif$</title>
+  <?=$page->renderOpenGraph()?>
 </head>
 <body data-page="<?=$page->escape($page->currentPage())?>">
   <article>$body$</article>
@@ -211,9 +235,9 @@ return static function(PageContext $page): void {
 ```
 
 `PageContext` provides `config()`, `frontmatter()`, `metadata()`, source and
-destination paths, `assetUrl()`, `escape()`, JSON-LD output, menu rendering,
-breadcrumb trails, and RSS and `llms.txt` discovery. Use `renderFragment()` for reusable header
-and footer providers inside `TEMPLATE_DIR`.
+destination paths, `assetUrl()`, `escape()`, JSON-LD and Open Graph output,
+menu rendering, breadcrumb trails, and RSS and `llms.txt` discovery. Use
+`renderFragment()` for reusable header and footer providers inside `TEMPLATE_DIR`.
 
 The callable receives a new context for each page. Do not keep page data in
 static variables or mutate shared globals. A provider may emit its template or
@@ -227,6 +251,29 @@ smgen init --reusable-templates
 
 Existing projects can keep `.php` templates. The PHP build engine supports both
 modes in the same site.
+
+## Small Screens
+
+The default page templates render three panels: the sidebar menu, the article,
+and the page outline. Above `80rem` they sit side by side. Below that width the
+outline folds into an "On this page" button above the article, and below
+`64rem` the sidebar folds into a "Menu" button beside it. Each button carries
+`data-toggle-panel` with the body class it controls (`toc-open` or
+`menu-open`); `main.js` toggles the class and keeps `aria-expanded` current.
+A custom template can reuse the same contract by giving a button
+`data-toggle-panel="<class>"`, pointing `aria-controls` at the panel's ID,
+and styling the panel under `body.<class>`. Panels remain visible until
+JavaScript initializes their controls, so navigation still works without
+scripts. Selecting a link closes its mobile panel; Escape closes open panels
+and returns focus to a toggle button.
+
+Long text and inline code wrap to the available width. Tables and code blocks
+scroll within the article, and images, video, and embedded content stay within
+its width. Touch controls use larger targets, and search inputs retain a
+readable font size.
+
+The templates also emit a skip link to `#content`, label the sidebar and
+outline landmarks, and add hover permalinks to anchored headings.
 
 ## Change Header and Footer Includes
 

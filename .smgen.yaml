@@ -1,44 +1,49 @@
-PRODUCT_NAME: SMGen
-TAGLINE: Static Markup Generator
-ORGANIZATION: Sean Morris
-TITLE_PREFIX: SMGen
+productName: SMGen
+tagline: Static Markup Generator
+organization: Sean Morris
+titlePrefix: SMGen
 
-HEADER: templates/smgen-header.php
+opengraph:
+  og:image:
+    url: /banner-cropped.jpg
+    alt: SMGen wordmark and purple logo on a dark blue and purple background.
 
-HIGHLIGHT_STYLE: zenburn
+header: templates/smgen-header.php
 
-DEV_PORT: 8000
+highlightStyle: zenburn
 
-DEFAULT_THEME: theme-cosmic
-STATIC_DIR: ./static
+devPort: 8000
 
-STYLES:
+defaultTheme: theme-cosmic
+staticDir: ./static
+
+styles:
   - /scrollbar.css
   - /default.css
   - /cosmic.css
 
-SCRIPTS:
+scripts:
   - /nav-state.js
 
-DEFER_SCRIPTS:
+deferScripts:
   - /main.js
   - /search.js
   - /theme-variant.js
 
-BODY_SCRIPTS:
+bodyScripts:
   - /__smgen-assistant/loader.js
 
-SEARCH_ENABLED: 1
-SEARCH_READER: /vendor/smgen-search/SearchReader.mjs
+searchEnabled: 1
+searchReader: /vendor/smgen-search/SearchReader.mjs
 
-PLUGINS:
+plugins:
   - use: smgen-assistant
     options:
       config: .smgen-assistant.yaml
     watch:
       - .smgen-assistant.yaml
 
-LLMS:
+llms:
   title: SMGen
   summary: Build static sites from Markdown with Pandoc, PHP templates, and versioned plugins.
   details: |
@@ -58,9 +63,22 @@ LLMS:
       title: Optional
       weight: 100
 
-ICONS:
-  - class: github-icon
-    title: github
-    href:  https://github.com/seanmorris/smgen
-    text: null
-    stc: null
+menus:
+  footer:
+    label: Links
+    renderer: flat
+    links:
+      - id: github
+        href: https://github.com/seanmorris/smgen
+        title: GitHub
+      - id: npm
+        href: https://www.npmjs.com/package/smgen
+        title: npm
+      - id: llms
+        href: /llms.txt
+        title: llms.txt
+      - id: license
+        page: LICENSE.md
+        title: License
+menuRegions:
+  footer: [footer]
