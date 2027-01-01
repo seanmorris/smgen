@@ -72,6 +72,6 @@
     "access": "public"
   },
   "devDependencies": {
-    "smgen-assistant": "git+https://github.com/seanmorris/smgen-assistant.git#af3cdbe19fe4c9ecacbffa63e67345006ddb80f2"
+    "smgen-assistant": "git+https://github.com/seanmorris/smgen-assistant.git#46f897018f4765c1cec70e1f1c3c52c73e667fb0"
   }
 }
