@@ -52,9 +52,11 @@ INLINE_BODY_SCRIPTS:
   - static/after-content.js
 ```
 
-Inline settings read the named file during the build. URL-based settings pass
-through `BASE_URL` unless they already contain an absolute URL, protocol,
-data URL, email link, or telephone link.
+Inline settings read the named file during the build and insert it as
+written, dollar signs included. A script that doubled its dollar signs to
+build with an earlier SMGen release needs single ones again. URL-based
+settings pass through `BASE_URL` unless they already contain an absolute URL,
+protocol, data URL, email link, or telephone link.
 <!-- </how> -->
 
 ## Use Built-in Assets
@@ -180,6 +182,33 @@ Keep the `renderJsonLd` call when a custom template should emit the page's
 `jsonld` frontmatter.
 <!-- </how> -->
 
+### Print Site Text in a Template
+
+<!-- <how keywords="dollar sign in title, price in site name, escapeTemplate, escapeHtml, error compiling template, template variable in text"> -->
+Pandoc compiles everything a template prints, and it reads a dollar sign as
+the start of a template variable. Pass text from configuration or frontmatter
+through `escapeTemplate()`. It escapes the HTML special characters and doubles
+each dollar sign, which Pandoc prints as one:
+
+```php
+<h1><?=escapeTemplate($frontmatter['title'] ?? '')?></h1>
+<p><?=escapeTemplate(getConf('TAGLINE'))?></p>
+```
+
+`escapeHtml()` escapes HTML alone. A title such as `Plans from $9` printed
+with it stops the build with `Error compiling template`, and `$name$` is
+replaced by the value of a variable called `name`, which is usually empty.
+SMGen's menus, breadcrumbs, and default templates use `escapeTemplate()`.
+
+Text that must stay exactly as written, such as a script or a stylesheet that
+the template reads from a file, goes through `templateVerbatim()`. It doubles
+the dollar signs and changes nothing else:
+
+```php
+<script><?=templateVerbatim(file_get_contents('static/critical.js'))?></script>
+```
+<!-- </how> -->
+
 ## Reuse a Template Process
 
 SMGen runs existing `.php` page templates in a separate PHP process for each
@@ -202,7 +231,7 @@ return static function(PageContext $page): void {
   <meta charset="utf-8" />
   <title>$if(pagetitle)$${pagetitle}$else$${title}$endif$</title>
 </head>
-<body data-page="<?=$page->escape($page->currentPage())?>">
+<body data-page="<?=$page->escapeTemplate($page->currentPage())?>">
   <article>$body$</article>
 </body>
 </html>
@@ -211,9 +240,13 @@ return static function(PageContext $page): void {
 ```
 
 `PageContext` provides `config()`, `frontmatter()`, `metadata()`, source and
-destination paths, `assetUrl()`, `escape()`, JSON-LD output, menu rendering,
+destination paths, `assetUrl()`, `escapeTemplate()`, JSON-LD output, menu rendering,
 breadcrumb trails, and RSS and `llms.txt` discovery. Use `renderFragment()` for reusable header
-and footer providers inside `TEMPLATE_DIR`.
+and footer providers inside `TEMPLATE_DIR`. `escapeTemplate()` and
+`templateVerbatim()` protect dollar signs in the same way as the functions
+described under
+[Print Site Text in a Template](#print-site-text-in-a-template); `escape()`
+escapes HTML alone.
 
 The callable receives a new context for each page. Do not keep page data in
 static variables or mutate shared globals. A provider may emit its template or

@@ -77,10 +77,22 @@ final class PageContext
 		return $this->page->publicPath();
 	}
 
-	/** Escape a value for safe insertion into an HTML attribute or text node. */
+	/** Escape a value for HTML alone; a page template needs escapeTemplate(), which also protects dollar signs. */
 	public function escape(mixed $value): string
 	{
 		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	}
+
+	/** Escape a value for a page template: HTML special characters, and each dollar sign doubled so Pandoc prints it. */
+	public function escapeTemplate(mixed $value): string
+	{
+		return $this->templateVerbatim($this->escape($value));
+	}
+
+	/** Keep text such as an inline script as written in a page template by doubling each dollar sign for Pandoc. */
+	public function templateVerbatim(mixed $value): string
+	{
+		return str_replace('$', '$$', (string) $value);
 	}
 
 	/** Resolve a local asset against BASE_URL while preserving external URLs. */

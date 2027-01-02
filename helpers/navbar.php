@@ -17,7 +17,7 @@ function navigationLinkClasses($entry, $active)
 	{
 		$classes[] = 'active-link';
 	}
-	return $classes ? ' class="' . escapeHtml(implode(' ', $classes)) . '"' : '';
+	return $classes ? ' class="' . escapeTemplate(implode(' ', $classes)) . '"' : '';
 }
 
 /**
@@ -45,16 +45,16 @@ function renderNavigationLink($entry)
 	$href = navigationEntryHref($entry);
 	if($href === null)
 	{
-		echo escapeHtml($entry['title'] ?? '');
+		echo escapeTemplate($entry['title'] ?? '');
 		return;
 	}
 	$active = getenv('CURRENT_PAGE') === $href;
 	$icon = $entry['icon'] ?? null;
 	$iconOnly = ($entry['variant'] ?? 'default') === 'icon-only';
-	?><a href="<?=escapeHtml(resolveAssetUrl($href));?>"<?=navigationLinkClasses($entry, $active);?><?=$active ? ' aria-current="page"' : '';?><?=$iconOnly ? ' aria-label="' . escapeHtml($entry['title'] ?? '') . '"' : '';?>><?php
-	if($icon): ?><span class="menu-link-icon menu-link-icon--<?=escapeHtml($icon);?>" aria-hidden="true"></span><?php endif;
-	?><span<?=$iconOnly ? ' class="visually-hidden"' : '';?>><?=escapeHtml($entry['title'] ?? '');?></span><?php
-	if(isset($entry['description']) && $entry['description'] !== ''): ?><small class="menu-link-description"><?=escapeHtml($entry['description']);?></small><?php endif;
+	?><a href="<?=escapeTemplate(resolveAssetUrl($href));?>"<?=navigationLinkClasses($entry, $active);?><?=$active ? ' aria-current="page"' : '';?><?=$iconOnly ? ' aria-label="' . escapeTemplate($entry['title'] ?? '') . '"' : '';?>><?php
+	if($icon): ?><span class="menu-link-icon menu-link-icon--<?=escapeTemplate($icon);?>" aria-hidden="true"></span><?php endif;
+	?><span<?=$iconOnly ? ' class="visually-hidden"' : '';?>><?=escapeTemplate($entry['title'] ?? '');?></span><?php
+	if(isset($entry['description']) && $entry['description'] !== ''): ?><small class="menu-link-description"><?=escapeTemplate($entry['description']);?></small><?php endif;
 	?></a><?php
 }
 
@@ -69,7 +69,7 @@ function renderNavigationEntries($entries, $idPath = '')
 		{
 			$containsCurrent = navigationContainsCurrent($entry);
 			$expanded = $containsCurrent || ($entry['expanded'] ?? $entry['open'] ?? true);
-			?><details <?=$expanded ? 'open' : '';?> data-id-path="<?=escapeHtml($entry['id'] ?? $idSubPath);?>"<?=$containsCurrent ? ' data-contains-current="true"' : '';?>>
+			?><details <?=$expanded ? 'open' : '';?> data-id-path="<?=escapeTemplate($entry['id'] ?? $idSubPath);?>"<?=$containsCurrent ? ' data-contains-current="true"' : '';?>>
 				<summary><?php renderNavigationLink($entry); ?></summary>
 				<?php renderNavigationEntries($entry['children'] ?? [], $idSubPath); ?>
 			</details><?php
@@ -86,7 +86,7 @@ function renderNavigationEntries($entries, $idPath = '')
 function renderFlatNavigationEntries($entries)
 {
 	?><ul><?php foreach($entries as $entry): ?>
-		<li class="menu-item menu-item--<?=escapeHtml($entry['type'] ?? 'link');?>"><?php renderNavigationLink($entry); ?><?php
+		<li class="menu-item menu-item--<?=escapeTemplate($entry['type'] ?? 'link');?>"><?php renderNavigationLink($entry); ?><?php
 			if(!empty($entry['children'])) renderFlatNavigationEntries($entry['children']);
 		?></li>
 	<?php endforeach; ?></ul><?php
@@ -181,8 +181,8 @@ function renderMenu($menuName, $options = [])
 	}
 
 	$showLabel = array_key_exists('showLabel', $options) ? (bool) $options['showLabel'] : (bool) ($menu['showLabel'] ?? false);
-	?><div class="menu menu--<?=escapeHtml($renderer);?> menu--<?=escapeHtml($menuName);?>" data-menu="<?=escapeHtml($menuName);?>">
-		<?php if($showLabel): ?><h2 class="menu-title"><?=escapeHtml($menu['label'] ?? $menuName);?></h2><?php endif; ?>
+	?><div class="menu menu--<?=escapeTemplate($renderer);?> menu--<?=escapeTemplate($menuName);?>" data-menu="<?=escapeTemplate($menuName);?>">
+		<?php if($showLabel): ?><h2 class="menu-title"><?=escapeTemplate($menu['label'] ?? $menuName);?></h2><?php endif; ?>
 		<?php if($renderer === 'tree'): ?>
 			<?php renderNavigationEntries($menu['items'] ?? [], $idPath); ?>
 		<?php elseif($renderer === 'flat'): ?>
@@ -347,15 +347,15 @@ function renderBreadcrumbs($options = [])
 	{
 		if($crumb['current'])
 		{
-			?><li aria-current="page"><?=escapeHtml($crumb['title']);?></li><?php
+			?><li aria-current="page"><?=escapeTemplate($crumb['title']);?></li><?php
 		}
 		elseif($crumb['href'] !== null)
 		{
-			?><li><a href="<?=escapeHtml($crumb['href']);?>"><?=escapeHtml($crumb['title']);?></a></li><?php
+			?><li><a href="<?=escapeTemplate($crumb['href']);?>"><?=escapeTemplate($crumb['title']);?></a></li><?php
 		}
 		else
 		{
-			?><li><span><?=escapeHtml($crumb['title']);?></span></li><?php
+			?><li><span><?=escapeTemplate($crumb['title']);?></span></li><?php
 		}
 	}
 	?></ol></nav><?php

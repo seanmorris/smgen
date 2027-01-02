@@ -1806,6 +1806,94 @@ PHP
 	assert_file_contains "${site}/docs/index.html" 'data-trail="Home=https://example.test/"'
 }
 
+test_dollar_signs_in_site_text_reach_the_page()
+{
+	begin_test "template-dollars"
+	local site engine file
+	site="$(make_temp_site)"
+	CURRENT_SITE="${site}"
+	rm "${site}/.smgen-rc"
+	mkdir -p "${site}/pages/plans"
+
+	# A page template's output is compiled by Pandoc, where a dollar sign starts
+	# a variable. A lone one stops the build and a pair around a word is
+	# replaced by nothing, so every text below carries both.
+	cat > "${site}/.smgen.yaml" <<'EOF'
+BASE_URL: https://example.test
+PRODUCT_NAME: 'Shop $1 Kq$name$Zx'
+TAGLINE: 'From $2 Kq$name$Zx'
+ORGANIZATION: 'Owner $3 Kq$name$Zx'
+SEARCH_ENABLED: 0
+STYLES:
+  - /default.css
+INLINE_STYLES:
+  - static/links.css
+INLINE_SCRIPTS:
+  - static/price.js
+INLINE_BODY_SCRIPTS:
+  - static/price.js
+MENUS:
+  primary:
+    label: 'Links $4 Kq$name$Zx'
+    renderer: flat
+    links:
+      - id: site.pricing
+        href: https://example.org/pricing
+        title: 'Pricing $5 Kq$name$Zx'
+        description: 'Billed $6 Kq$name$Zx'
+MENU_REGIONS:
+  header: [primary]
+  footer: [primary]
+RSS_FEEDS:
+  main:
+    title: 'News $7 Kq$name$Zx'
+    description: Updates.
+    path: feed.xml
+EOF
+	printf '%s\n' 'const price = "$11"; const label = `${price} Kq$name$Zx`; const node = $("#price");' > "${site}/static/price.js"
+	printf '%s\n' 'a[href$=".pdf"] { color: inherit; }' > "${site}/static/links.css"
+	printf '%s\n' '---' 'title: Home' '---' '# Home' > "${site}/pages/index.md"
+	printf '%s\n' '---' 'title: Plans' '---' '# Plans' > "${site}/pages/plans/index.md"
+	cat > "${site}/pages/plans/basic.md" <<'EOF'
+---
+title: 'Basic $10 Kq$name$Zx'
+breadcrumbs:
+  - title: 'Plans $9 Kq$name$Zx'
+    path: /plans/
+  - title: 'Tier $8 Kq$name$Zx'
+---
+
+# Basic
+EOF
+
+	for engine in bash php reusable; do
+		if [ "${engine}" = reusable ]; then
+			cp "${ROOT_DIR}/templates/reusable/"*.smgen.php "${site}/templates/"
+			printf '%s\n' 'HEADER: templates/header.smgen.php' 'FOOTER: templates/footer.smgen.php' >> "${site}/.smgen.yaml"
+		fi
+		(
+			cd "${site}"
+			SMGEN_ENGINE="${engine/reusable/php}" "${SMGEN}" build > "${DEBUG_DIR}/${CURRENT_TEST}-${engine}.log" 2>&1
+		) || fail "a dollar sign in site text stops the ${engine} build"
+
+		file="${site}/docs/plans/basic.html"
+		assert_file_contains "${file}" 'Shop $1 Kq$name$Zx'
+		assert_file_contains "${file}" 'From $2 Kq$name$Zx'
+		assert_file_contains "${file}" 'Owner $3 Kq$name$Zx'
+		assert_file_contains "${file}" '<h2 class="menu-title">Links $4 Kq$name$Zx</h2>'
+		assert_file_contains "${file}" '>Pricing $5 Kq$name$Zx</span>'
+		assert_file_contains "${file}" '<small class="menu-link-description">Billed $6 Kq$name$Zx</small>'
+		assert_file_contains "${file}" 'title="News $7 Kq$name$Zx"'
+		[ "$(grep -Fc 'const price = "$11"; const label = `${price} Kq$name$Zx`; const node = $("#price");' "${file}")" -eq 2 ] || fail "expected the head and body inline scripts as written in the ${engine} build"
+		assert_file_contains "${file}" 'a[href$=".pdf"] { color: inherit; }'
+		assert_file_contains "${file}" '>Plans $9 Kq$name$Zx</a></li><li><span>Tier $8 Kq$name$Zx</span></li><li aria-current="page">Basic $10 Kq$name$Zx</li>'
+		assert_file_contains "${site}/docs/index.html" 'Basic $10 Kq$name$Zx'
+		if grep -rqF --include='*.html' 'KqZx' "${site}/docs"; then
+			fail "part of the site's text was read as a template variable in the ${engine} build"
+		fi
+	done
+}
+
 test_plugin_renderers_compile_render_and_report_missing_plugins()
 {
 	begin_test "plugin-renderers"
@@ -2417,6 +2505,7 @@ main()
 	test_rss_validation_preserves_sources_and_output
 	test_named_menus_and_plugin_contributions
 	test_breadcrumbs_follow_menus_and_frontmatter
+	test_dollar_signs_in_site_text_reach_the_page
 	test_plugin_renderers_compile_render_and_report_missing_plugins
 	test_named_menu_validation_preserves_output
 	test_external_links_use_noopener

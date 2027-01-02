@@ -10,7 +10,7 @@ return static function(PageContext $page): void {
 	$leftBarShow = $frontmatter['leftBarShow'] ?? true;
 	?>
 <!DOCTYPE HTML>
-<html lang="en" class="<?=$page->escape($page->config('DEFAULT_THEME') ?: 'theme-default')?>">
+<html lang="en" class="<?=$page->escapeTemplate($page->config('DEFAULT_THEME') ?: 'theme-default')?>">
 <head>
 	$if(noprefix)$
 	<title>$if(pagetitle)$${pagetitle}$else$${title}$endif$</title>
@@ -23,7 +23,7 @@ return static function(PageContext $page): void {
 	$endif$
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<meta name="smgen-base-url" content="<?=$page->escape($page->config('BASE_URL'))?>" />
+	<meta name="smgen-base-url" content="<?=$page->escapeTemplate($page->config('BASE_URL'))?>" />
 $for(author)$
 	<meta name="author" content="$author.name$" />
 $endfor$
@@ -41,16 +41,16 @@ $if(canonical)$
 $endif$
 	<meta name="title" content="$if(pagetitle)$${pagetitle}$else$${title}$endif$">
 <?=$page->renderJsonLd()?>
-	<link rel="icon" type="image/png" href="<?=$page->escape($page->assetUrl('/icon-16.png'))?>">
-	<link rel="sitemap" href="<?=$page->escape($page->assetUrl('/sitemap.xml'))?>" />
+	<link rel="icon" type="image/png" href="<?=$page->escapeTemplate($page->assetUrl('/icon-16.png'))?>">
+	<link rel="sitemap" href="<?=$page->escapeTemplate($page->assetUrl('/sitemap.xml'))?>" />
 <?php if($page->llmsEnabled()): ?>
-	<link rel="describedby" type="text/markdown" href="<?=$page->escape($page->assetUrl('/llms.txt'))?>" />
+	<link rel="describedby" type="text/markdown" href="<?=$page->escapeTemplate($page->assetUrl('/llms.txt'))?>" />
 <?php endif; ?>
 <?php foreach($page->rssFeeds() as $rssFeed): ?>
-	<link rel="alternate" type="application/rss+xml" title="<?=$page->escape($rssFeed['title'])?>" href="<?=$page->escape($page->assetUrl($rssFeed['path']))?>" />
+	<link rel="alternate" type="application/rss+xml" title="<?=$page->escapeTemplate($rssFeed['title'])?>" href="<?=$page->escapeTemplate($page->assetUrl($rssFeed['path']))?>" />
 <?php endforeach; ?>
 <?php if($page->staticAssetExists('/logo.svg')): ?>
-	<link rel="preload" href="<?=$page->escape($page->assetUrl('/logo.svg'))?>" as="image" type="image/svg">
+	<link rel="preload" href="<?=$page->escapeTemplate($page->assetUrl('/logo.svg'))?>" as="image" type="image/svg">
 <?php endif; ?>
 	<script>(function(d){try{var v=sessionStorage.getItem('current-theme-variant');if(!v)v=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.classList.add(v)}catch(e){d.classList.add('dark')}})(document.documentElement)</script>
 	<style>
@@ -68,13 +68,13 @@ $if(math)$
 	$math$
 $endif$
 <?php foreach($page->config('SCRIPTS', []) ?: [] as $javascript): ?>
-	<script src="<?=$page->escape($page->assetUrl((string) $javascript))?>"></script>
+	<script src="<?=$page->escapeTemplate($page->assetUrl((string) $javascript))?>"></script>
 <?php endforeach; ?>
 <?php foreach($page->config('DEFER_SCRIPTS', []) ?: [] as $javascript): ?>
-	<script defer src="<?=$page->escape($page->assetUrl((string) $javascript))?>"></script>
+	<script defer src="<?=$page->escapeTemplate($page->assetUrl((string) $javascript))?>"></script>
 <?php endforeach; ?>
 <?php foreach($page->config('INLINE_SCRIPTS', []) ?: [] as $javascriptFile): ?>
-	<script><?=file_get_contents((string) $javascriptFile)?></script>
+	<script><?=$page->templateVerbatim(file_get_contents((string) $javascriptFile))?></script>
 <?php endforeach; ?>
 </head>
 <body>
@@ -104,10 +104,10 @@ $endif$
 	</section>
 	<?=$page->renderFragment((string) $footer)?>
 <?php foreach($page->config('BODY_SCRIPTS', []) ?: [] as $javascript): ?>
-	<script src="<?=$page->escape($page->assetUrl((string) $javascript))?>"></script>
+	<script src="<?=$page->escapeTemplate($page->assetUrl((string) $javascript))?>"></script>
 <?php endforeach; ?>
 <?php foreach($page->config('INLINE_BODY_SCRIPTS', []) ?: [] as $javascriptFile): ?>
-	<script><?=file_get_contents((string) $javascriptFile)?></script>
+	<script><?=$page->templateVerbatim(file_get_contents((string) $javascriptFile))?></script>
 <?php endforeach; ?>
 </body>
 </html>
