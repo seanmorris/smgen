@@ -63,13 +63,23 @@ function escapeHtml($value)
 }
 
 /**
- * Escape text for a page template. Pandoc compiles the template's output and
- * reads a dollar sign as the start of a variable, so each one is doubled
- * after the HTML special characters are escaped.
+ * Keep text as written when a page template prints it, such as the contents
+ * of an inline script. Pandoc compiles the template's output and reads a
+ * dollar sign as the start of a variable, so each one is doubled. Nothing
+ * else changes.
+ */
+function templateVerbatim($value)
+{
+	return str_replace('$', '$$', (string) $value);
+}
+
+/**
+ * Escape text for a page template: the HTML special characters first, then
+ * the dollar signs, as templateVerbatim() does.
  */
 function escapeTemplate($value)
 {
-	return str_replace('$', '$$', escapeHtml($value));
+	return templateVerbatim(escapeHtml($value));
 }
 
 function staticAssetExists($path)

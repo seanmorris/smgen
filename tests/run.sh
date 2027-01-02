@@ -1826,6 +1826,12 @@ ORGANIZATION: 'Owner $3 Kq$name$Zx'
 SEARCH_ENABLED: 0
 STYLES:
   - /default.css
+INLINE_STYLES:
+  - static/links.css
+INLINE_SCRIPTS:
+  - static/price.js
+INLINE_BODY_SCRIPTS:
+  - static/price.js
 MENUS:
   primary:
     label: 'Links $4 Kq$name$Zx'
@@ -1844,6 +1850,8 @@ RSS_FEEDS:
     description: Updates.
     path: feed.xml
 EOF
+	printf '%s\n' 'const price = "$11"; const label = `${price} Kq$name$Zx`; const node = $("#price");' > "${site}/static/price.js"
+	printf '%s\n' 'a[href$=".pdf"] { color: inherit; }' > "${site}/static/links.css"
 	printf '%s\n' '---' 'title: Home' '---' '# Home' > "${site}/pages/index.md"
 	printf '%s\n' '---' 'title: Plans' '---' '# Plans' > "${site}/pages/plans/index.md"
 	cat > "${site}/pages/plans/basic.md" <<'EOF'
@@ -1876,6 +1884,8 @@ EOF
 		assert_file_contains "${file}" '>Pricing $5 Kq$name$Zx</span>'
 		assert_file_contains "${file}" '<small class="menu-link-description">Billed $6 Kq$name$Zx</small>'
 		assert_file_contains "${file}" 'title="News $7 Kq$name$Zx"'
+		[ "$(grep -Fc 'const price = "$11"; const label = `${price} Kq$name$Zx`; const node = $("#price");' "${file}")" -eq 2 ] || fail "expected the head and body inline scripts as written in the ${engine} build"
+		assert_file_contains "${file}" 'a[href$=".pdf"] { color: inherit; }'
 		assert_file_contains "${file}" '>Plans $9 Kq$name$Zx</a></li><li><span>Tier $8 Kq$name$Zx</span></li><li aria-current="page">Basic $10 Kq$name$Zx</li>'
 		assert_file_contains "${site}/docs/index.html" 'Basic $10 Kq$name$Zx'
 		if grep -rqF --include='*.html' 'KqZx' "${site}/docs"; then

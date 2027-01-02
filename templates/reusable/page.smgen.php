@@ -74,7 +74,7 @@ $endif$
 	<script defer src="<?=$page->escapeTemplate($page->assetUrl((string) $javascript))?>"></script>
 <?php endforeach; ?>
 <?php foreach($page->config('INLINE_SCRIPTS', []) ?: [] as $javascriptFile): ?>
-	<script><?=file_get_contents((string) $javascriptFile)?></script>
+	<script><?=$page->templateVerbatim(file_get_contents((string) $javascriptFile))?></script>
 <?php endforeach; ?>
 </head>
 <body>
@@ -107,7 +107,7 @@ $endif$
 	<script src="<?=$page->escapeTemplate($page->assetUrl((string) $javascript))?>"></script>
 <?php endforeach; ?>
 <?php foreach($page->config('INLINE_BODY_SCRIPTS', []) ?: [] as $javascriptFile): ?>
-	<script><?=file_get_contents((string) $javascriptFile)?></script>
+	<script><?=$page->templateVerbatim(file_get_contents((string) $javascriptFile))?></script>
 <?php endforeach; ?>
 </body>
 </html>

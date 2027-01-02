@@ -70,7 +70,7 @@ $endif$
 	<script defer src="<?=escapeTemplate(resolveAssetUrl($javascript))?>"></script>
 <?php endforeach; ?>
 <?php if(getConf('INLINE_SCRIPTS')) foreach(getConf('INLINE_SCRIPTS') as $javascriptFile):?>
-	<script><?=file_get_contents($javascriptFile);?></script>
+	<script><?=templateVerbatim(file_get_contents($javascriptFile));?></script>
 <?php endforeach; ?>
 </head>
 <body>
@@ -103,7 +103,7 @@ $endif$
 	<script src="<?=escapeTemplate(resolveAssetUrl($javascript))?>"></script>
 <?php endforeach; ?>
 <?php if(getConf('INLINE_BODY_SCRIPTS')) foreach(getConf('INLINE_BODY_SCRIPTS') as $javascriptFile):?>
-	<script><?=file_get_contents($javascriptFile);?></script>
+	<script><?=templateVerbatim(file_get_contents($javascriptFile));?></script>
 <?php endforeach; ?>
 </body>
 </html>

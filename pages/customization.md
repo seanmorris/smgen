@@ -52,9 +52,11 @@ INLINE_BODY_SCRIPTS:
   - static/after-content.js
 ```
 
-Inline settings read the named file during the build. URL-based settings pass
-through `BASE_URL` unless they already contain an absolute URL, protocol,
-data URL, email link, or telephone link.
+Inline settings read the named file during the build and insert it as
+written, dollar signs included. A script that doubled its dollar signs to
+build with an earlier SMGen release needs single ones again. URL-based
+settings pass through `BASE_URL` unless they already contain an absolute URL,
+protocol, data URL, email link, or telephone link.
 <!-- </how> -->
 
 ## Use Built-in Assets
@@ -197,6 +199,14 @@ each dollar sign, which Pandoc prints as one:
 with it stops the build with `Error compiling template`, and `$name$` is
 replaced by the value of a variable called `name`, which is usually empty.
 SMGen's menus, breadcrumbs, and default templates use `escapeTemplate()`.
+
+Text that must stay exactly as written, such as a script or a stylesheet that
+the template reads from a file, goes through `templateVerbatim()`. It doubles
+the dollar signs and changes nothing else:
+
+```php
+<script><?=templateVerbatim(file_get_contents('static/critical.js'))?></script>
+```
 <!-- </how> -->
 
 ## Reuse a Template Process
@@ -232,8 +242,9 @@ return static function(PageContext $page): void {
 `PageContext` provides `config()`, `frontmatter()`, `metadata()`, source and
 destination paths, `assetUrl()`, `escapeTemplate()`, JSON-LD output, menu rendering,
 breadcrumb trails, and RSS and `llms.txt` discovery. Use `renderFragment()` for reusable header
-and footer providers inside `TEMPLATE_DIR`. `escapeTemplate()` protects dollar
-signs in the same way as the function described under
+and footer providers inside `TEMPLATE_DIR`. `escapeTemplate()` and
+`templateVerbatim()` protect dollar signs in the same way as the functions
+described under
 [Print Site Text in a Template](#print-site-text-in-a-template); `escape()`
 escapes HTML alone.
 
