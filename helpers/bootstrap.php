@@ -62,6 +62,16 @@ function escapeHtml($value)
 	return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Escape text for a page template. Pandoc compiles the template's output and
+ * reads a dollar sign as the start of a variable, so each one is doubled
+ * after the HTML special characters are escaped.
+ */
+function escapeTemplate($value)
+{
+	return str_replace('$', '$$', escapeHtml($value));
+}
+
 function staticAssetExists($path)
 {
 	$relativePath = ltrim((string) $path, '/');
